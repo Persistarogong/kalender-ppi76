@@ -56,15 +56,18 @@ button,select,input{font:inherit;color:inherit}
 .today{display:grid;gap:12px;align-content:start;min-height:0}
 .dcard{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px 16px;position:relative;overflow:hidden;text-align:center}
 .dcard .wd{font-weight:700;letter-spacing:2px;font-size:15px;color:var(--pc);text-transform:uppercase}
-.dcard .big{display:flex;align-items:flex-end;justify-content:center;gap:12px;line-height:1;margin-top:2px}
+.dcard .dg{display:grid;grid-template-columns:auto auto;justify-content:center;column-gap:14px;line-height:1;margin-top:2px}
+.dcard .dg>.dd,.dcard .dg>.hd{text-align:center;justify-self:stretch}
+.dcard .dg>.my{align-self:end}
+.dcard .dg>.hm{align-self:center}
+.dcard .dg>.sep{grid-column:1/-1;border-top:1px dashed var(--line);margin:12px 0}
 .dcard .dd{font-family:Qlassik,"Source Sans 3",sans-serif;font-weight:700;font-size:clamp(76px,22vw,120px);color:var(--ink);line-height:.9}
 .dcard .my{padding-bottom:8px;text-align:left;font-size:clamp(20px,5.5vw,28px);font-weight:600;color:var(--ink);line-height:1.1}
 .dcard .my small{display:block;font-size:.62em;color:var(--mute);font-weight:500}
-.hj{display:flex;align-items:center;justify-content:center;gap:12px;border-top:1px dashed var(--line);margin-top:12px;padding-top:12px}
-.hj .hd{font-family:"IRAN Rounded",Amiri,serif;font-size:clamp(40px,12vw,58px);color:var(--green);line-height:1;font-weight:700}
-.hj .hm{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
-.hj .cali{height:44px;width:120px;background:var(--green);-webkit-mask:var(--c) left center/contain no-repeat;mask:var(--c) left center/contain no-repeat}
-.hj .hn{font-size:15px;font-weight:600;color:var(--ink)}
+.dcard .hd{font-family:"IRAN Rounded",Amiri,serif;font-size:clamp(40px,12vw,58px);color:var(--green);line-height:1;font-weight:700}
+.dcard .hm{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
+.dcard .cali{height:44px;width:120px;background:var(--green);-webkit-mask:var(--c) left center/contain no-repeat;mask:var(--c) left center/contain no-repeat}
+.dcard .hn{font-size:15px;font-weight:600;color:var(--ink)}
 .dcard.red .wd,.dcard.red .dd,.dcard.red .hd{color:var(--red)}
 .pickrow .ab{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--brand);font-size:16px;text-decoration:none;cursor:pointer;display:grid;place-items:center;padding:0}
 .chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:10px}
@@ -83,8 +86,8 @@ button,select,input{font:inherit;color:inherit}
 .pray .src{font-size:11.5px;color:var(--mute);padding:4px 12px 8px}
 .more{align-self:end;justify-self:center;text-decoration:none;color:var(--brand);font-weight:700;font-size:13px;padding:2px 10px}
 @media (min-width:880px){.hero{display:grid;grid-template-columns:1.05fr 1fr;align-content:center;column-gap:28px;padding-top:28px}.pray{flex:none}.hero .bar{grid-column:1/-1}.today{align-content:center}.more{grid-column:1/-1}}
-@media (max-width:879px){.hero{padding-top:6px;gap:6px}.dcard{padding:10px 14px}.hj{margin-top:8px;padding-top:8px}.pray li{padding:6px 12px}.dcard .dd{font-size:72px}.pray .nx{padding:6px 12px 2px}.more{padding:0 10px;font-size:12.5px}.loc select{padding:4px 6px}.loc button{padding:4px 8px}.hero .bar{gap:8px}}
-@media (max-height:760px) and (max-width:879px){.dcard{padding:10px 14px}.hj{margin-top:8px;padding-top:8px}.pray li{padding:6px 12px}.dcard .dd{font-size:68px}}
+@media (max-width:879px){.hero{padding-top:6px;gap:6px}.dcard{padding:10px 14px}.pray li{padding:6px 12px}.dcard .dd{font-size:72px}.pray .nx{padding:6px 12px 2px}.more{padding:0 10px;font-size:12.5px}.loc select{padding:4px 6px}.loc button{padding:4px 8px}.hero .bar{gap:8px}}
+@media (max-height:760px) and (max-width:879px){.dcard{padding:10px 14px}.pray li{padding:6px 12px}.dcard .dd{font-size:68px}}
 </style>
 <section id="hari-ini" aria-label="Hari ini"><div class="orn"></div>
 <div class="hero">
@@ -340,8 +343,7 @@ function renderToday(){
  const key=dt.getTime()+loc.id;
  $('#resetd').hidden=!T.picked;$('#pickd').value=dt.toISOString().slice(0,10);
  if(key!==lastDay){lastDay=key;
-  $('#today').innerHTML=`<div class="dcard${(dt.getUTCDay()===0||ev.some(e=>e[1]==='h'||e[1]==='c'))?' red':''}"><div class="wd">${WDU[dt.getUTCDay()]}</div><div class="big"><div class="dd num">${dt.getUTCDate()}</div><div class="my">${MN[dt.getUTCMonth()]}<small>${dt.getUTCFullYear()} Masehi</small></div></div>
-  <div class="hj"><div class="hd" aria-label="${h.d}">${AR(h.d)}</div><div class="hm">${cali(h.base,'cali')}<span class="hn">${esc(h.name)} H</span></div></div>
+  $('#today').innerHTML=`<div class="dcard${(dt.getUTCDay()===0||ev.some(e=>e[1]==='h'||e[1]==='c'))?' red':''}"><div class="wd">${WDU[dt.getUTCDay()]}</div><div class="dg"><div class="dd num">${dt.getUTCDate()}</div><div class="my">${MN[dt.getUTCMonth()]}<small>${dt.getUTCFullYear()} Masehi</small></div><div class="sep"></div><div class="hd" aria-label="${h.d}">${AR(h.d)}</div><div class="hm">${cali(h.base,'cali')}<span class="hn">${esc(h.name)} H</span></div></div>
   ${ev.length?'<div class="chips">'+ev.map(e=>`<span class="chip ${e[1]}">${esc(e[0])}</span>`).join('')+'</div>':''}</div>`;
   const pal=PAL[Math.floor(dt.getUTCMonth()/2)];document.documentElement.style.setProperty('--pc',pal.pc);}
  const n=zoneNow(),live=!T.picked;
