@@ -66,8 +66,8 @@ function send_img(string $f): void { global $DATA; $p = $DATA.'/proofs/'.basenam
 function load_order(string $no): ?array { $s = db()->prepare("SELECT data FROM orders WHERE no=?"); $s->execute([$no]); $r = $s->fetchColumn(); return $r ? json_decode($r, true) : null; }
 function put_order(array $o): void { db()->prepare("INSERT INTO orders(no,ts,status,data) VALUES(?,?,?,?) ON CONFLICT(no) DO UPDATE SET status=excluded.status, data=excluded.data")->execute([$o['no'],$o['ts'],$o['status'],json_encode($o, JSON_UNESCAPED_UNICODE)]); }
 function expire(): void { $r = db()->query("SELECT data FROM orders WHERE status='Menunggu bayar'")->fetchAll(PDO::FETCH_COLUMN); foreach ($r as $j) { $o = json_decode($j, true); if (($o['exp'] ?? 0) < time()*1000) { $o['status'] = 'Kedaluwarsa'; put_order($o); } } }
-function pub(array $o): array { $x = $o; $x['hasBukti'] = !empty($o['buktiFile']); unset($x['buktiFile'], $x['bukti'], $x['note'], $x['hash']); $x['bukti'] = ''; return $x; }
-function adm(array $o): array { $x = $o; $x['hasBukti'] = !empty($o['buktiFile']); $x['bukti'] = !empty($o['buktiFile']) ? 'api.php?a=proofimg&no='.rawurlencode($o['no']) : ''; unset($x['buktiFile']); return $x; }
+function pub(array $o): array { $x = $o; $x['hasBukti'] = !empty($o['buktiFile']); unset($x['buktiFile'], $x['buktiHash'], $x['bukti'], $x['note'], $x['hash']); $x['bukti'] = ''; return $x; }
+function adm(array $o): array { $x = $o; $x['hasBukti'] = !empty($o['buktiFile']); $x['bukti'] = !empty($o['buktiFile']) ? 'api.php?a=proofimg&no='.rawurlencode($o['no']) : ''; unset($x['buktiFile'], $x['buktiHash']); return $x; }
 
 $a = $_GET['a'] ?? '';
 switch ($a) {
@@ -119,7 +119,13 @@ case 'proof':
   if (!$o || w4($o['wa']) !== w4((string)($d['w4'] ?? ''))) fail('Pesanan tidak ditemukan', 404);
   if (!in_array($o['status'], ['Menunggu bayar','Menunggu verifikasi'], true)) fail('Pesanan ini tidak bisa menerima bukti lagi');
   [$bin, $ext] = image_from_dataurl((string)($d['img'] ?? ''));
-  $o['buktiFile'] = save_img($o['no'], $bin, $ext); $o['buktiAt'] = time()*1000; $o['status'] = 'Menunggu verifikasi'; $o['tolak'] = ''; put_order($o); out(pub($o));
+  $h = sha1($bin); $dup = db()->prepare("SELECT COUNT(*) FROM orders WHERE data LIKE ? AND no<>?"); $dup->execute(['%"buktiHash":"'.$h.'"%', $o['no']]);
+  $nums = []; foreach ((array)($d['nums'] ?? []) as $n) { if (is_numeric($n) && count($nums) < 40) $nums[] = (int)$n; }
+  $o['buktiFile'] = save_img($o['no'], $bin, $ext); $o['buktiHash'] = $h; $o['buktiAt'] = time()*1000; $o['tolak'] = '';
+  $match = in_array((int)$o['total'], $nums, true) && $o['status'] === 'Menunggu bayar' && ($o['exp'] ?? PHP_INT_MAX) > time()*1000 && !(int)$dup->fetchColumn();
+  $o['auto'] = ['ok'=>$match, 'dup'=>(bool)(int)$dup->fetchColumn(), 'read'=>count($nums) > 0];
+  if ($match) { $o['status'] = 'Dibayar'; $o['bayar'] = 'Lunas'; $o['paidAt'] = time()*1000; } else $o['status'] = 'Menunggu verifikasi';
+  put_order($o); out(pub($o));
 case 'infaq':
   limit('infaq', 15); $d = body(); $nama = t($d['nama'] ?? '', 80); if (mb_strlen($nama) < 2) fail('Nama wajib diisi');
   [$bin, $ext] = image_from_dataurl((string)($d['img'] ?? ''));
