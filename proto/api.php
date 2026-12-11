@@ -65,21 +65,21 @@ function save_img(string $name, string $bin, string $ext): string { global $DATA
 function send_img(string $f): void { global $DATA; $p = $DATA.'/proofs/'.basename($f); if (!is_file($p)) { http_response_code(404); exit; } $mt = mime_content_type($p); header('Content-Type: '.$mt); header('Cache-Control: private, max-age=300'); header('X-Content-Type-Options: nosniff'); readfile($p); exit; }
 function load_order(string $no): ?array { $s = db()->prepare("SELECT data FROM orders WHERE no=?"); $s->execute([$no]); $r = $s->fetchColumn(); return $r ? json_decode($r, true) : null; }
 function put_order(array $o): void { sheet_queue($o); db()->prepare("INSERT INTO orders(no,ts,status,data) VALUES(?,?,?,?) ON CONFLICT(no) DO UPDATE SET status=excluded.status, data=excluded.data")->execute([$o['no'],$o['ts'],$o['status'],json_encode($o, JSON_UNESCAPED_UNICODE)]); }
-function expire(): void { $r = db()->query("SELECT data FROM orders WHERE status='Menunggu bayar'")->fetchAll(PDO::FETCH_COLUMN); foreach ($r as $j) { $o = json_decode($j, true); if (($o['exp'] ?? 0) < time()*1000) { $o['status'] = 'Kedaluwarsa'; put_order($o); } } }
+function expire(): void { $r = db()->query("SELECT data FROM orders WHERE status='Menunggu bayar'")->fetchAll(PDO::FETCH_COLUMN); foreach ($r as $j) { $o = json_decode($j, true); if (($o['via'] ?? '') !== 'Tunai' && ($o['exp'] ?? 0) < time()*1000) { $o['status'] = 'Kedaluwarsa'; put_order($o); } } }
 function pub(array $o): array { $x = $o; $x['hasBukti'] = !empty($o['buktiFile']); unset($x['buktiFile'], $x['buktiHash'], $x['bukti'], $x['note'], $x['hash']); $x['bukti'] = ''; return $x; }
 function adm(array $o): array { $x = $o; $x['hasBukti'] = !empty($o['buktiFile']); $x['bukti'] = !empty($o['buktiFile']) ? 'api.php?a=proofimg&no='.rawurlencode($o['no']) : ''; unset($x['buktiFile'], $x['buktiHash']); return $x; }
 
 // ---- Sinkron Google Sheets (Apps Script web app milik admin; satu arah: aplikasi -> Sheet) ----
 $SHEETQ = [];
 function sheet_cfg(): ?array { $c = setting('sheet'); return (is_array($c) && !empty($c['url']) && !empty($c['token'])) ? $c : null; }
-function sheet_cols(): array { return ['No Pesanan','Waktu pesan','Status','Pembayaran','Nama','WhatsApp','Email','Sebagai','Metode','Penerima','HP penerima','Provinsi','Kota/Kab','Kecamatan','Alamat','Kode pos','Layanan','Estimasi','Jadwal ambil','Jumlah (eks)','Berat (kg)','Ongkir','Diskon','Infaq','Kode unik','Total transfer','Dibayar pada','Bukti transfer','Konfirmasi otomatis','No resi','Catatan pemesan','Catatan admin','Alasan ditolak','Alasan dibatalkan']; }
+function sheet_cols(): array { return ['No Pesanan','Waktu pesan','Status','Pembayaran','Nama','WhatsApp','Email','Sebagai','Metode','Penerima','HP penerima','Provinsi','Kota/Kab','Kecamatan','Alamat','Kode pos','Layanan','Estimasi','Jadwal ambil','Jumlah (eks)','Berat (kg)','Ongkir','Diskon','Infaq','Kode unik','Total transfer','Dibayar pada','Bukti transfer','Konfirmasi otomatis','No resi','Catatan pemesan','Catatan admin','Alasan ditolak','Alasan dibatalkan','Cara bayar']; }
 function sheet_textcols(): array { return [1,5,10,15,18,26]; }
 function sheet_fmt(int $ms): string { if ($ms <= 0) return ''; $d = new DateTime('@'.intdiv($ms, 1000)); $d->setTimezone(new DateTimeZone('Asia/Jakarta')); return $d->format('Y-m-d H:i:s'); }
 function sheet_row(array $o): array {
   $jd = $o['metode'] === 'ambil' ? trim(($o['pdate'] ?? '').' '.($o['pslot'] ?? '')) : '';
   return [$o['no'], sheet_fmt((int)$o['ts']), $o['status'], $o['bayar'], $o['nama'], $o['wa'], $o['email'], $o['sebagai'] ?? '', $o['metode'] === 'ambil' ? 'Ambil di pesantren' : 'Dikirim', $o['penerima'], $o['hp'],
     $o['prov'], $o['kota'], $o['kec'], $o['alamat'], $o['pos'], $o['layanan'], $o['etd'], $jd, (int)$o['qty'], (int)$o['kg'], (int)$o['ongkir'], (int)$o['diskon'], (int)$o['infaq'], (int)$o['kode'], (int)$o['total'],
-    sheet_fmt((int)($o['paidAt'] ?? 0)), !empty($o['buktiFile']) ? 'Ada' : 'Belum', !empty($o['auto']['ok']) ? 'Ya' : '', $o['resi'] ?? '', $o['catatan'] ?? '', $o['note'] ?? '', $o['tolak'] ?? '', $o['batal'] ?? ''];
+    sheet_fmt((int)($o['paidAt'] ?? 0)), !empty($o['buktiFile']) ? 'Ada' : 'Belum', !empty($o['auto']['ok']) ? 'Ya' : '', $o['resi'] ?? '', $o['catatan'] ?? '', $o['note'] ?? '', $o['tolak'] ?? '', $o['batal'] ?? '', $o['via'] ?? ''];
 }
 function sheet_post(array $c, array $payload): array {
   if (!function_exists('curl_init')) return [false, 'curl tidak tersedia di server'];
@@ -137,10 +137,11 @@ case 'order':
   $max = 0; foreach ($p->query("SELECT no FROM orders")->fetchAll(PDO::FETCH_COLUMN) as $no) $max = max($max, (int)substr($no, 6));
   $used = []; foreach ($p->query("SELECT data FROM orders WHERE status IN ('Menunggu bayar','Menunggu verifikasi')")->fetchAll(PDO::FETCH_COLUMN) as $j) { $used[(int)(json_decode($j, true)['kode'] ?? 0)] = 1; }
   do { $kode = random_int(101, 999); } while (isset($used[$kode]));
-  $base = $infaq + $ong - $dis; $total = (int)(ceil($base/1000)*1000) + $kode; $now = time();
+  $tunai = !$k && ($d['bayarVia'] ?? '') === 'tunai';
+  $base = $infaq + $ong - $dis; $total = $tunai ? $base : (int)(ceil($base/1000)*1000) + $kode; if ($tunai) $kode = 0; $now = time();
   $o = ['no'=>'KAL27-'.str_pad((string)($max+1), 4, '0', STR_PAD_LEFT), 'ts'=>$now*1000, 'nama'=>$nama, 'wa'=>$wa, 'email'=>$email, 'sebagai'=>$sebagai, 'metode'=>$metode, 'penerima'=>$penerima, 'hp'=>$hp,
     'prov'=>$prov, 'kota'=>$kota, 'kec'=>$kec, 'alamat'=>$alamat, 'pos'=>$pos, 'catatan'=>t($d['catatan'] ?? '', 300), 'qty'=>$qty, 'kg'=>$kg, 'kurir'=>$k ? 'jnt' : '', 'layanan'=>$layanan, 'etd'=>$etd, 'pdate'=>$pdate, 'pslot'=>$pslot,
-    'ongkir'=>$ong, 'diskon'=>$dis, 'infaq'=>$infaq, 'base'=>$base, 'kode'=>$kode, 'total'=>$total, 'exp'=>($now+EXP_H*3600)*1000, 'via'=>'QRIS', 'buktiFile'=>'', 'buktiAt'=>0, 'tolak'=>'', 'paidAt'=>0, 'status'=>'Menunggu bayar', 'bayar'=>'Belum', 'resi'=>'', 'note'=>''];
+    'ongkir'=>$ong, 'diskon'=>$dis, 'infaq'=>$infaq, 'base'=>$base, 'kode'=>$kode, 'total'=>$total, 'exp'=>$tunai ? (((new DateTime($pdate.' 23:59:59'))->getTimestamp() + 2*86400) * 1000) : ($now+EXP_H*3600)*1000, 'via'=>$tunai ? 'Tunai' : 'QRIS', 'buktiFile'=>'', 'buktiAt'=>0, 'tolak'=>'', 'paidAt'=>0, 'status'=>'Menunggu bayar', 'bayar'=>'Belum', 'resi'=>'', 'note'=>''];
   put_order($o); $p->exec('COMMIT'); out(pub($o));
 case 'cek':
   limit('cek', 60); $d = body(); expire(); $o = load_order(strtoupper(t($d['no'] ?? '', 20)));
@@ -148,6 +149,7 @@ case 'cek':
   out(pub($o));
 case 'proof':
   limit('proof', 20); $d = body(); $o = load_order(strtoupper(t($d['no'] ?? '', 20)));
+  if ($o && ($o['via'] ?? '') === 'Tunai') fail('Pesanan ini dibayar tunai saat pengambilan, tidak perlu bukti transfer');
   if (!$o || w4($o['wa']) !== w4((string)($d['w4'] ?? ''))) fail('Pesanan tidak ditemukan', 404);
   if (!in_array($o['status'], ['Menunggu bayar','Menunggu verifikasi'], true)) fail('Pesanan ini tidak bisa menerima bukti lagi');
   [$bin, $ext] = image_from_dataurl((string)($d['img'] ?? ''));

@@ -305,7 +305,7 @@ function seed(){
  save(a);return a}
 /* ===== state ===== */
 const S={ono:'',receipt:'',pstep:'bayar',tab:MODE==='admin'?'admin':'home',iname:'',ibukti:'',idone:'',step:1,filter:'Semua',q:'',admin:false,sub:'pesanan',view:'tabel',wide:false,sort:null,cek:'',ptab:'qris',bukti:'',
- d:{agree:false,nama:'',wa:'',email:'',sebagai:'Umum / Jama’ah',metode:'kirim',same:true,penerima:'',hp:'',prov:'Jawa Barat',kota:'',kec:'',alamat:'',pos:'',catatan:'',qty:1,kurir:'',layanan:'',pdate:'',pslot:'',infaqMode:'min',infaqVal:''}};
+ d:{agree:false,nama:'',wa:'',email:'',sebagai:'Umum / Jama’ah',metode:'kirim',same:true,penerima:'',hp:'',prov:'Jawa Barat',kota:'',kec:'',alamat:'',pos:'',catatan:'',qty:1,kurir:'',layanan:'',pdate:'',pslot:'',infaqMode:'min',infaqVal:'',bayar:'qris'}};
 let ORD=[],OUT=[],INF=[],SH={url:'',hasToken:false,last:null};
 const zone=()=>tierOf(S.d.prov,S.d.kota);
 const kg=()=>Math.max(1,Math.ceil(S.d.qty*CFG.kgPerEks));
@@ -313,6 +313,7 @@ const cur=()=>{const d=S.d;if(d.metode!=='kirim'||!d.kurir||!zone())return null;
 const infaq=()=>S.d.infaqMode==='min'?CFG.infaqMin*S.d.qty:(parseInt(S.d.infaqVal)||0);
 const ongB=()=>{const c=cur();return c?c.price:0};
 const disc=()=>diskonOf(ongB(),S.d.qty);
+const tunai=()=>S.d.metode==='ambil'&&S.d.bayar==='tunai';
 const total=()=>infaq()+ongB()-disc();
 const waOK=v=>/^(\+?62|0)8\d{8,12}$/.test(v.replace(/[\s-]/g,''));
 function svcName(o){const c=COUR.find(x=>x.id===o.kurir),s=c&&c.svc.find(x=>x.id===o.layanan);return s?s.name:'-'}
@@ -333,7 +334,7 @@ function notify(ev,o){if(!CFG.waNotif)return;const admin=ev.endsWith('_admin');O
 function pdates(){const a=[],t=new Date();t.setHours(0,0,0,0);for(let i=CFG.pick.lead,n=0;a.length<CFG.pick.span&&n<60;i++,n++){const d=new Date(t);d.setDate(t.getDate()+i);if(CFG.pick.hari.includes(d.getDay()))a.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'))}return a}
 /* ===== form ===== */
 const STEPS=['Ketentuan','Pemesan','Penerimaan','Pesanan','Tinjau','Pembayaran','Bukti'];
-function stepper(){const n=S.step;return `<ol class="stp" aria-label="Alur pemesanan">${STEPS.map((t,i)=>{const c=i+1<n?'done':i+1===n?'cur':'';return `<li class="${c}"><b>${c==='done'?'✓':i+1}</b><span>${t}</span></li>`}).join('')}</ol><div class="stl">${n>7?'Selesai':'Langkah '+n+' dari 7 · '+STEPS[n-1]}</div>`}
+function stepper(){const n=S.step,TS=(n>=6?(ORD.find(x=>x.no===S.ono)||{}).via==='Tunai':tunai())?STEPS.slice(0,6):STEPS;return `<ol class="stp" aria-label="Alur pemesanan">${TS.map((t,i)=>{const c=i+1<n?'done':i+1===n?'cur':'';return `<li class="${c}"><b>${c==='done'?'✓':i+1}</b><span>${t}</span></li>`}).join('')}</ol><div class="stl">${n>TS.length?'Selesai':'Langkah '+n+' dari '+TS.length+' · '+TS[n-1]}</div>`}
 function fld(k,l,o={}){const d=S.d,t=o.type||'text',dis=o.dis?' disabled':'';
  const inp=t==='area'?`<textarea data-k="${k}" placeholder="${esc(o.ph||'')}"${dis}>${esc(d[k])}</textarea>`:`<input type="${t}" data-k="${k}" value="${esc(d[k])}" placeholder="${esc(o.ph||'')}"${o.inm?` inputmode="${o.inm}"`:''}${o.list?` list="${o.list}"`:''}${dis}>`;
  return `<div class="f" data-f="${k}"><label>${l}${o.req?' <span class="req">*</span>':''}</label>${inp}${o.hint?`<div class="hint">${o.hint}</div>`:''}<div class="err"></div></div>`}
@@ -343,13 +344,14 @@ function sumHTML(){const d=S.d,c=cur(),kirim=d.metode==='kirim';
  <dt>Kalender 2027</dt><dd>${d.qty} eksemplar</dd>
  <dt>Infaq</dt><dd>${rp(infaq())}</dd>
  ${kirim?`<dt>Ongkir${c?' ('+esc(label())+')':''}</dt><dd>${c?rp(c.price):'Pilih kurir'}</dd>${c&&disc()?`<dt class="dsc">Diskon ongkir</dt><dd class="dsc">−${rp(disc())}</dd>`:''}`:`<dt>Ambil di pesantren</dt><dd>Gratis</dd>`}
- <dt class="tot">Total bayar</dt><dd class="tot">${kirim&&!c?'–':rp(total())}</dd></dl>
- <p class="note">${kirim?`Diskon ongkir sampai ${rp(CFG.diskonOngkir)} per kalender. Jika ongkir lebih besar, selisihnya dibayar pemesan.`:'Tanpa ongkos kirim.'}<br>Nominal akhir dibulatkan ke atas ke Rp 1.000 dan ditambah kode unik 3 digit agar pembayaran bisa dicocokkan. Selisihnya masuk infaq.</p></div>`}
+ <dt class="tot">${tunai()?'Total bayar tunai':'Total bayar'}</dt><dd class="tot">${kirim&&!c?'–':rp(total())}</dd></dl>
+ <p class="note">${kirim?`Diskon ongkir sampai ${rp(CFG.diskonOngkir)} per kalender. Jika ongkir lebih besar, selisihnya dibayar pemesan.`:'Tanpa ongkos kirim.'}<br>${tunai()?'Dibayar tunai saat pengambilan sesuai jadwal.':'Nominal akhir dibulatkan ke atas ke Rp 1.000 dan ditambah kode unik 3 digit agar pembayaran bisa dicocokkan. Selisihnya masuk infaq.'}</p></div>`}
 function s1(){return `<div class="card sec"><h2>Ketentuan Pemesanan</h2>
  <p>Kalender ini tidak secara khusus diperjualbelikan, namun sebagai sarana infaq dan shodaqoh bagi kaum muslimin untuk turut membantu Pesantren memberdayakan ummat melalui pendidikan.</p>
  <ol class="rules"><li>Infaq minimal <b>${rp(CFG.infaqMin)}</b> per eksemplar.</li>
  <li>Ongkos kirim ditanggung Pesantren sebesar <b>${rp(CFG.diskonOngkir)}</b>, selebihnya ditanggung pemesan.</li>
  <li>Pembayaran infaq dilakukan melalui <b>QRIS ZIS Persis Tarogong</b>, lalu unggah bukti transfer. Nominal transfer memakai <b>kode unik 3 digit</b> di belakang agar pembayaran bisa dicocokkan otomatis dari bukti transfer. Pesanan diproses setelah pembayaran terkonfirmasi.</li>
+ <li>Untuk pengambilan di pesantren, tersedia juga pilihan <b>bayar tunai saat pengambilan</b> (tanpa kode unik dan tanpa bukti transfer).</li>
  <li>Pengiriman menggunakan jasa kurir <b>J&amp;T</b> ke seluruh Indonesia. Bisa juga kalender diambil langsung di kantor pesantren (tanpa ongkir).</li>
  <li>Lengkapi semua data yang bertanda <span style="color:var(--red)">*</span>.</li>
  <li>Status pesanan bisa dilihat di menu <a href="#cek" style="color:var(--brand);font-weight:700">Cek</a>. Pertanyaan: WhatsApp <b>${CFG.waShow}</b>.</li></ol>
@@ -381,10 +383,14 @@ function optsHTML(){const z=zone(),w=kg(),n=S.d.qty;
   return `<label class="opt${on?' sel':''}"><input type="radio" name="svc" data-svc="${c.id}|${s.id}" ${on?'checked':''}><div><div class="nm">${s.name}</div><div class="et">Estimasi ${q.etd}</div></div><div class="pr num">${rp(q.price)}<small>${after?'Bayar ongkir '+rp(after):'Gratis ongkir'}</small></div></label>`}).join('')}</div>`).join('')}
 function pickHTML(){const d=S.d,ds=pdates();return `<div class="f" data-f="pdate"><label>Tanggal pengambilan <span class="req">*</span></label><select data-k="pdate"><option value="">Pilih tanggal</option>${ds.map(x=>`<option value="${x}"${d.pdate===x?' selected':''}>${fmtDay(x)}</option>`).join('')}</select><div class="err"></div></div>
  <div class="f" data-f="pslot"><div class="lb">Jam pengambilan <span class="req">*</span></div><div class="slots">${CFG.pick.slots.map(s=>`<label class="${d.pslot===s?'sel':''}"><input type="radio" name="sl" data-slot="${s}" ${d.pslot===s?'checked':''}>${s}</label>`).join('')}</div><div class="err"></div>
- <div class="hint">Kalender bisa diambil setelah pembayaran terkonfirmasi. Status siap diambil bisa dilihat di menu Cek.</div></div>`}
+ <div class="hint">${tunai()?'Kalender diambil dan dibayar tunai pada jadwal ini.':'Kalender bisa diambil setelah pembayaran terkonfirmasi.'} Status siap diambil bisa dilihat di menu Cek.</div></div>`}
 function s4(){const d=S.d,k=d.metode==='kirim';return `<div class="lay two"><div class="card sec"><h2>Pesanan</h2><p class="sub">${k?'Tujuan: '+esc(d.kota)+', '+esc(d.prov)+'.':'Diambil di '+CFG.pick.lokasi+'.'}</p>
  <div class="f"><div class="lb">Jumlah kalender <span class="req">*</span></div><div class="qty"><button type="button" data-q="-1" aria-label="Kurangi">−</button><input type="number" min="1" max="${CFG.maxQty}" data-k="qty" value="${d.qty}" inputmode="numeric"><button type="button" data-q="1" aria-label="Tambah">+</button></div><div class="hint">Berat 1 kalender sekitar 250 gram, jadi 4 kalender kira-kira 1 kg. Ongkir dihitung per kilogram (dibulatkan ke atas, minimal 1 kg). Berat pesanan Anda: <b><span id="kgn">${kg()}</span> kg</b>.</div></div>
  ${k?`<div class="f" data-f="kurir"><div class="lb">Pilih kurir dan layanan <span class="req">*</span></div><div id="opts">${optsHTML()}</div><div class="err"></div></div>`:pickHTML()}
+ ${k?'':`<div class="f"><div class="lb">Cara pembayaran</div>
+  <label class="chk" style="margin-bottom:8px"><input type="radio" name="bv" data-bv="qris" ${d.bayar!=='tunai'?'checked':''}><span>Transfer lewat QRIS sekarang, lalu unggah bukti transfer</span></label>
+  <label class="chk"><input type="radio" name="bv" data-bv="tunai" ${d.bayar==='tunai'?'checked':''}><span>Bayar tunai saat pengambilan di pesantren</span></label>
+  <div class="hint" style="margin-top:6px">Pilihan tunai: pesanan langsung tercatat, tanpa kode unik dan tanpa unggah bukti. Mohon datang sesuai jadwal dan membawa uang pas.</div></div>`}
  <div class="f"><div class="lb">Infaq (belum termasuk ongkir)</div>
   <label class="chk" style="margin-bottom:8px"><input type="radio" name="inf" data-inf="min" ${d.infaqMode==='min'?'checked':''}><span>Infaq minimal ${rp(CFG.infaqMin)} × <span id="iq">${d.qty}</span></span></label>
   <label class="chk"><input type="radio" name="inf" data-inf="lebih" ${d.infaqMode==='lebih'?'checked':''}><span>Infaq lebih dari minimal</span></label>
@@ -398,8 +404,9 @@ function s5(){const d=S.d,c=cur(),k=d.metode==='kirim';const rn=d.same?d.nama:d.
  ${k?`<div><dt>Alamat</dt><dd>${esc(d.alamat)}<br>Kec. ${esc(d.kec)}, ${esc(d.kota)}, ${esc(d.prov)} ${esc(d.pos)}</dd></div>`:`<div><dt>Ambil di</dt><dd>${CFG.pick.lokasi}<br><span style="font-weight:400;color:var(--mute)">${CFG.pick.alamat}</span></dd></div><div><dt>Jadwal</dt><dd>${fmtDay(d.pdate)}<br>pukul ${esc(d.pslot)}</dd></div>`}
  ${d.catatan?`<div><dt>Catatan</dt><dd>${esc(d.catatan)}</dd></div>`:''}
  <div><dt>Pesanan</dt><dd>${d.qty} kalender 2027</dd></div>
+ ${!k?`<div><dt>Pembayaran</dt><dd>${tunai()?'Tunai saat pengambilan':'Transfer QRIS'}</dd></div>`:''}
  ${k?`<div><dt>Pengiriman</dt><dd>${esc(label())}<br><span style="font-weight:400;color:var(--mute)">Estimasi ${c.etd}</span></dd></div>`:''}</dl>
- <p class="info">Langkah berikutnya: membayar lewat QRIS ZIS Persis Tarogong, lalu mengunggah bukti transfer.</p>
+ <p class="info">${tunai()?'Langkah berikutnya: pesanan tercatat, lalu datang sesuai jadwal dan <b>bayar tunai</b> di pesantren. Tidak perlu transfer atau unggah bukti.':'Langkah berikutnya: membayar lewat QRIS ZIS Persis Tarogong, lalu mengunggah bukti transfer.'}</p>
  <div class="nav"><button class="btn ghost" data-go="4">Kembali</button><button class="btn" id="submit">Buat pesanan</button></div></div>
  <div id="sum">${sumHTML()}</div></div>`}
 /* ===== status pesanan & pembayaran ===== */
@@ -415,8 +422,12 @@ function payStep2(o){if(S.busy===o.no)return `<div class="info"><b>Memeriksa buk
  return `<div class="stepnote"><b>Kirim bukti transfer</b><br>Jumlah transfer: <b>${rp(o.total)}</b> (kode unik ${o.kode}) lewat QRIS ZIS Persis Tarogong.</div>
  <div class="f" data-f="bukti"><div class="lb">Unggah bukti transfer <span class="req">*</span></div><input type="file" id="bukti" accept="image/*"><div id="prev">${S.bukti?`<img class="proof" src="${S.bukti}" alt="Pratinjau bukti">`:''}</div><div class="hint">Foto atau screenshot bukti transfer. Pastikan nominal dan tanggal terbaca jelas. Nominal dibaca otomatis; jika cocok dengan total, pembayaran langsung terkonfirmasi.</div><div class="err"></div></div>
  <div class="nav"><button class="btn ghost" data-pstep="bayar">Kembali ke QRIS</button><button class="btn" id="sendbukti" data-no="${o.no}">Kirim bukti transfer</button></div>`}
-function payPanel(o){return S.pstep==='bukti'?payStep2(o):payStep1(o)}
-function receiptPNG(o){const W=760,c=document.createElement('canvas'),L=[['Nomor pesanan',o.no],['Waktu',fmtT(o.ts)],['Pemesan',o.nama+' · '+o.wa],['Pemesan sebagai',o.sebagai],[o.metode==='kirim'?'Penerima':'Pengambil',o.penerima+' · '+o.hp],o.metode==='kirim'?['Tujuan',[o.alamat,o.kec,o.kota,o.prov,o.pos].filter(Boolean).join(', ')]:['Ambil di',CFG.pick.lokasi+', '+(o.pdate?fmtDay(o.pdate)+' pukul '+o.pslot:'-')],['Pesanan',o.qty+' kalender 2027'],['Infaq',rp(o.infaq)],o.metode==='kirim'?['Ongkir ('+svcName(o)+')',rp(o.ongkir)+' − ditanggung Pesantren '+rp(o.diskon)]:['Ongkir','Ambil di pesantren (gratis)'],['Total transfer',rp(o.total)+' (kode unik '+o.kode+')'],['Status',o.status]];
+function payTunai(o){return `<div class="stepnote"><b>Bayar tunai saat pengambilan</b><br>Pesanan <b>${o.no}</b> sudah tercatat. Tidak perlu transfer dan tidak perlu unggah bukti.</div>
+ <div class="va"><div class="k">Jumlah yang dibayar tunai</div><div class="r"><div class="v big">${rp(o.total)}</div></div><div class="k">Infaq ${rp(o.infaq)} · ambil di pesantren (tanpa ongkir).</div></div>
+ <div class="loc"><b>${CFG.pick.lokasi}</b><br>${CFG.pick.alamat}<br>Jadwal: ${o.pdate?fmtDay(o.pdate)+', pukul '+o.pslot:'-'}</div>
+ <p class="info" style="margin-top:12px">Mohon datang sesuai jadwal dan membawa uang pas. Admin akan menandai pesanan lunas setelah pembayaran diterima. Simpan nomor pesanan <b>${o.no}</b> dan tunjukkan saat pengambilan.</p>`}
+function payPanel(o){if(o.via==='Tunai')return payTunai(o);return S.pstep==='bukti'?payStep2(o):payStep1(o)}
+function receiptPNG(o){const W=760,c=document.createElement('canvas'),L=[['Nomor pesanan',o.no],['Waktu',fmtT(o.ts)],['Pemesan',o.nama+' · '+o.wa],['Pemesan sebagai',o.sebagai],[o.metode==='kirim'?'Penerima':'Pengambil',o.penerima+' · '+o.hp],o.metode==='kirim'?['Tujuan',[o.alamat,o.kec,o.kota,o.prov,o.pos].filter(Boolean).join(', ')]:['Ambil di',CFG.pick.lokasi+', '+(o.pdate?fmtDay(o.pdate)+' pukul '+o.pslot:'-')],['Pesanan',o.qty+' kalender 2027'],['Infaq',rp(o.infaq)],o.metode==='kirim'?['Ongkir ('+svcName(o)+')',rp(o.ongkir)+' − ditanggung Pesantren '+rp(o.diskon)]:['Ongkir','Ambil di pesantren (gratis)'],o.via==='Tunai'?['Total bayar tunai',rp(o.total)+' (saat pengambilan)']:['Total transfer',rp(o.total)+' (kode unik '+o.kode+')'],['Status',o.status]];
  const wrap=(g,t,w)=>{const ws=String(t).split(' '),ln=[];let cur='';ws.forEach(x=>{const tt=cur?cur+' '+x:x;if(g.measureText(tt).width>w&&cur){ln.push(cur);cur=x}else cur=tt});ln.push(cur);return ln};
  c.width=W;c.height=2000;let g=c.getContext('2d');g.font='600 20px "Source Sans 3",sans-serif';
  let rows=L.map(r=>({k:r[0],v:wrap(g,r[1],W-300)})),h=170+rows.reduce((a,r)=>a+Math.max(1,r.v.length)*28+14,0)+40;
@@ -514,7 +525,7 @@ function admin(){
  <div class="chips" style="margin-bottom:12px">${['Semua',...STAT].map(s=>`<button data-fl="${s}" aria-pressed="${S.filter===s}">${s}${s==='Semua'?'':' ('+cnt(s)+')'}</button>`).join('')}</div>${S.view==='tabel'?`<div id="ol">${tbl()}</div>`:`<div class="ol" id="ol">${olist()}</div>`}`}
 function flt(){const q=S.q.toLowerCase();return ORD.filter(o=>(S.filter==='Semua'||o.status===S.filter)&&(!q||[o.no,o.nama,o.kota,o.resi,o.prov,o.wa].join(' ').toLowerCase().includes(q)))}
 const PAID=['Dibayar','Dikemas','Dikirim','Siap diambil','Selesai'];
-const COLS=[['no','No pesanan',o=>o.no],['ts','Waktu',o=>fmtT(o.ts)],['status','Status',o=>`<span class="bd ${slug(o.status)}">${o.status}</span>`],['bayar','Bayar',o=>o.bayar],['nama','Nama',o=>esc(o.nama)],['wa','WhatsApp',o=>esc(o.wa)],['metode','Metode',o=>o.metode==='ambil'?'Ambil':'Kirim'],['tujuan','Tujuan / jadwal ambil',o=>o.metode==='ambil'?esc((o.pdate?fmtDay(o.pdate).replace(/ \d{4}$/,''):'')+' '+(o.pslot||'')):esc([o.kec,o.kota].filter(Boolean).join(', ')),'w'],['qty','Eks',o=>o.qty,'n'],['ongkir','Ongkir',o=>rp(o.ongkir||0),'n'],['infaq','Infaq',o=>rp(o.infaq||0),'n'],['total','Total',o=>rp(o.total||0),'n'],['resi','Resi',o=>esc(o.resi||'')],['note','Catatan / alasan batal',o=>esc(o.batal?('Batal: '+o.batal):(o.note||'')),'w']];
+const COLS=[['no','No pesanan',o=>o.no],['ts','Waktu',o=>fmtT(o.ts)],['status','Status',o=>`<span class="bd ${slug(o.status)}">${o.status}</span>`],['bayar','Bayar',o=>o.bayar+(o.via==='Tunai'?' · Tunai':'')],['nama','Nama',o=>esc(o.nama)],['wa','WhatsApp',o=>esc(o.wa)],['metode','Metode',o=>o.metode==='ambil'?'Ambil':'Kirim'],['tujuan','Tujuan / jadwal ambil',o=>o.metode==='ambil'?esc((o.pdate?fmtDay(o.pdate).replace(/ \d{4}$/,''):'')+' '+(o.pslot||'')):esc([o.kec,o.kota].filter(Boolean).join(', ')),'w'],['qty','Eks',o=>o.qty,'n'],['ongkir','Ongkir',o=>rp(o.ongkir||0),'n'],['infaq','Infaq',o=>rp(o.infaq||0),'n'],['total','Total',o=>rp(o.total||0),'n'],['resi','Resi',o=>esc(o.resi||'')],['note','Catatan / alasan batal',o=>esc(o.batal?('Batal: '+o.batal):(o.note||'')),'w']];
 const SORTV={no:o=>o.no,ts:o=>o.ts,status:o=>o.status,bayar:o=>o.bayar,nama:o=>(o.nama||'').toLowerCase(),wa:o=>o.wa,metode:o=>o.metode,tujuan:o=>(o.kota||o.pdate||''),qty:o=>o.qty,ongkir:o=>o.ongkir,infaq:o=>o.infaq,total:o=>o.total,resi:o=>o.resi||'',note:o=>o.note||''};
 function acts(o){const n=o.no,b=(k,l,c)=>`<button class="ab ${c||''}" data-act="${k}" data-no="${n}">${l}</button>`,st=o.status;let h=b('det','Detail');
  if(st==='Menunggu verifikasi'||st==='Menunggu bayar')h+=b('ok','✓ Konfirmasi','g');
@@ -546,12 +557,12 @@ function modal(no){const o=ORD.find(x=>x.no===no);if(!o)return;const paid=o.baya
  ${k?`<div><dt>Alamat</dt><dd>${esc(o.alamat)}<br>Kec. ${esc(o.kec)}, ${esc(o.kota)}, ${esc(o.prov)} ${esc(o.pos)}</dd></div>`:`<div><dt>Ambil di pesantren</dt><dd>${fmtDay(o.pdate)}<br>pukul ${esc(o.pslot)}</dd></div>`}
  ${o.catatan?`<div><dt>Catatan</dt><dd>${esc(o.catatan)}</dd></div>`:''}
  <div><dt>Pesanan</dt><dd>${o.qty} kalender${k?' (±'+o.kg+' kg) · '+esc(svcName(o)):''}</dd></div>
- <div><dt>Biaya</dt><dd class="num">Infaq ${rp(o.infaq)}${k?' + ongkir '+rp(o.ongkir)+' − diskon '+rp(o.diskon):''}<br>Total ${rp(o.total)} <span style="font-weight:400;color:var(--mute)">(kode unik ${o.kode})</span></dd></div>
- <div><dt>Pembayaran</dt><dd>${paid?'Lunas via '+esc(o.via)+'<br><span style="font-weight:400;color:var(--mute)">Dikonfirmasi '+fmtT(o.paidAt)+'</span>':(o.status==='Menunggu verifikasi'?'Bukti diunggah via '+esc(o.via):(o.status==='Dibatalkan'?'Dibatalkan'+(o.batal?': '+esc(o.batal):''):o.status==='Kedaluwarsa'?'Kedaluwarsa':'Belum bayar, batas '+fmtT(o.exp)))}</dd></div>${o.auto?`<div><dt>Baca bukti</dt><dd>${o.auto.ok?'Cocok otomatis: terbaca '+rp(o.auto.nominal)+', sama dengan tagihan':'Perlu cek manual: '+esc(o.auto.why)}<br><span style="font-weight:400;color:var(--mute)">${esc(o.auto.src)} · kode unik ${o.kode}</span></dd></div>`:''}</dl>
+ <div><dt>Biaya</dt><dd class="num">Infaq ${rp(o.infaq)}${k?' + ongkir '+rp(o.ongkir)+' − diskon '+rp(o.diskon):''}<br>Total ${rp(o.total)} <span style="font-weight:400;color:var(--mute)">${o.via==='Tunai'?'(tunai saat pengambilan)':'(kode unik '+o.kode+')'}</span></dd></div>
+ <div><dt>Pembayaran</dt><dd>${paid?'Lunas via '+esc(o.via)+'<br><span style="font-weight:400;color:var(--mute)">Dikonfirmasi '+fmtT(o.paidAt)+'</span>':(o.status==='Menunggu verifikasi'?'Bukti diunggah via '+esc(o.via):(o.via==='Tunai'&&o.status==='Menunggu bayar'?'Bayar tunai saat pengambilan (belum diterima)':o.status==='Dibatalkan'?'Dibatalkan'+(o.batal?': '+esc(o.batal):''):o.status==='Kedaluwarsa'?'Kedaluwarsa':'Belum bayar, batas '+fmtT(o.exp)))}</dd></div>${o.auto?`<div><dt>Baca bukti</dt><dd>${o.auto.ok?'Cocok otomatis: terbaca '+rp(o.auto.nominal)+', sama dengan tagihan':'Perlu cek manual: '+esc(o.auto.why)}<br><span style="font-weight:400;color:var(--mute)">${esc(o.auto.src)} · kode unik ${o.kode}</span></dd></div>`:''}</dl>
  ${o.bukti?`<div style="font-weight:600;margin-top:10px">Bukti pembayaran</div><img class="proof" src="${o.bukti}" alt="Bukti pembayaran">`:''}
  ${o.auto&&o.auto.ok?`<div class="warn" style="background:#EAF5EE;border-color:#BFE0CB;color:#1F5A38">Dibayar otomatis: nominal pada gambar bukti terbaca sama dengan total. Pembacaan ini dari screenshot, jadi tetap cocokkan dengan mutasi QRIS sebelum mengirim.</div>`:''}${o.auto&&o.auto.dup?`<div class="warn">Gambar bukti ini sama dengan bukti di pesanan lain. Periksa manual.</div>`:''}
  ${o.status==='Menunggu verifikasi'?`<div class="f" style="margin-top:8px"><label>Alasan jika ditolak</label><input type="text" id="mrj" placeholder="Contoh: nominal belum sesuai"></div><div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px"><button class="btn" id="mok">Konfirmasi pembayaran</button><button class="btn red" id="mno">Tolak bukti</button></div>`:''}
- ${o.status==='Menunggu bayar'?`<div style="margin:10px 0 14px"><button class="btn ghost sm" id="mok">Tandai lunas manual (mis. bayar tunai)</button></div>`:''}
+ ${o.status==='Menunggu bayar'?`<div style="margin:10px 0 14px"><button class="btn ghost sm" id="mok">${o.via==='Tunai'?'Konfirmasi tunai sudah diterima':'Tandai lunas manual (mis. bayar tunai)'}</button></div>`:''}
  ${paid?`<div class="f" style="margin-top:14px"><label>Status pesanan</label><select id="mst">${opts.map(s=>`<option${o.status===s?' selected':''}>${s}</option>`).join('')}</select></div>
  ${k?`<div class="f"><label>Nomor resi</label><input type="text" id="mrs" value="${esc(o.resi)}" placeholder="Wajib diisi saat status Dikirim"><div class="err"></div></div>`:''}
  `:''}
@@ -581,7 +592,7 @@ function render(){pubHead();const a=$('#app');
  if(S.tab==='cek'){a.innerHTML=cekView();return}
  if(S.tab==='home'){a.innerHTML=homeView();window.scrollTo({top:0});return}
  if(S.tab==='infaq'){a.innerHTML=infaqView();window.scrollTo({top:0});return}
- if(S.step>=6){const o=ORD.find(x=>x.no===S.ono);if(!o){S.step=1;S.ono=''}else{a.innerHTML=stepper()+(S.step===8?doneView(o):`<div class="card sec"><h2>${S.step===6?'Pembayaran':'Kirim bukti transfer'}</h2>${S.step===6?payStep1(o):payStep2(o)}</div>`);window.scrollTo({top:0});return}}
+ if(S.step>=6){const o=ORD.find(x=>x.no===S.ono);if(!o){S.step=1;S.ono=''}else{a.innerHTML=stepper()+(S.step===8?doneView(o):`<div class="card sec"><h2>${S.step===6?'Pembayaran':'Kirim bukti transfer'}</h2>${o.via==='Tunai'?payTunai(o):S.step===6?payStep1(o):payStep2(o)}</div>`);window.scrollTo({top:0});return}}
  a.innerHTML=stepper()+[s1,s2,s3,s4,s5][S.step-1]();window.scrollTo({top:0})}
 function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2400)}
 function bad(k,m){const f=$(`[data-f="${k}"]`);if(!f)return;f.classList.add('bad');$('.err',f).textContent=m}
@@ -614,6 +625,7 @@ app.addEventListener('change',e=>{const t=e.target;
  if(t.dataset.metode){S.d.metode=t.dataset.metode;S.d.kurir='';S.d.layanan='';render()}
  if(t.dataset.svc){const[c,s]=t.dataset.svc.split('|');S.d.kurir=c;S.d.layanan=s;clr('kurir');refresh4()}
  if(t.dataset.slot){S.d.pslot=t.dataset.slot;clr('pslot');document.querySelectorAll('.slots label').forEach(l=>l.classList.toggle('sel',l.contains(t)))}
+ if(t.dataset.bv){S.d.bayar=t.dataset.bv;refresh4();return}
  if(t.dataset.inf){S.d.infaqMode=t.dataset.inf;const v=$('#ivw');if(v)v.hidden=S.d.infaqMode!=='lebih';refresh4()}
  if(t.id==='bukti'){const f=t.files[0];if(!f)return;S.ocrP=readProof(f);shrink(f,u=>{if(!u){toast('File tidak bisa dibaca. Pilih foto atau screenshot.');return}S.bukti=u;clr('bukti');$('#prev').innerHTML=`<img class="proof" src="${u}" alt="Pratinjau bukti">`})}});
 function shrink(file,cb){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const m=900,k=Math.min(1,m/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.72))};im.onerror=()=>cb(null);im.src=r.result};r.onerror=()=>cb(null);r.readAsDataURL(file)}
@@ -657,7 +669,7 @@ function csv(){const H=['No','Waktu','Nama','WhatsApp','Penerimaan','Penerima/pe
  const t=[H.map(q).join(',')].concat(ORD.map(o=>[o.no,new Date(o.ts).toISOString(),o.nama,o.wa,o.metode,o.penerima,o.hp,o.prov,o.kota,o.kec,o.alamat,o.pos,o.metode==='ambil'?o.pdate+' '+o.pslot:'',o.qty,svcName(o),o.ongkir,o.diskon,o.infaq,o.total,o.status,o.via,o.resi,o.note].map(q).join(','))).join('\n');
  try{navigator.clipboard.writeText(t).then(()=>toast('CSV disalin'),()=>toast('Gagal menyalin'))}catch(e){toast('Gagal menyalin')}}
 async function submit(){if(!validate(4))return;const d=S.d,b=$('#submit');if(b){b.disabled=true;b.textContent='Menyimpan…'}
- try{const o=await api('order',{nama:d.nama,wa:d.wa,email:d.email,sebagai:d.sebagai,metode:d.metode,same:d.same,penerima:d.penerima,hp:d.hp,prov:d.prov,kota:d.kota,kec:d.kec,alamat:d.alamat,pos:d.pos,catatan:d.catatan,qty:d.qty,layanan:d.layanan,pdate:d.pdate,pslot:d.pslot,infaqMode:d.infaqMode,infaqVal:d.infaqVal});
+ try{const o=await api('order',{nama:d.nama,wa:d.wa,email:d.email,sebagai:d.sebagai,metode:d.metode,same:d.same,penerima:d.penerima,hp:d.hp,prov:d.prov,kota:d.kota,kec:d.kec,alamat:d.alamat,pos:d.pos,catatan:d.catatan,qty:d.qty,layanan:d.layanan,pdate:d.pdate,pslot:d.pslot,infaqMode:d.infaqMode,infaqVal:d.infaqVal,bayarVia:tunai()?'tunai':'qris'});
   ORD=ORD.filter(x=>x.no!==o.no);ORD.push(o);S.ono=o.no;S.tab='form';S.step=6;S.pstep='bayar';S.bukti='';S.receipt='';location.hash='form';render()}
  catch(e){toast(e.message);if(b){b.disabled=false;b.textContent='Buat pesanan'}}}
 let TESS=null;
