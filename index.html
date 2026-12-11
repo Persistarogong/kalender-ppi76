@@ -229,14 +229,18 @@ const CFG={infaqMin:50000,kgPerEks:0.25,maxQty:100,
  key:'kal27-orders-v4',outKey:'kal27-wa-v1',waNotif:false,holder:'ZIS Persis Tarogong',expH:48,
  pick:{lokasi:'Kantor Pesantren Persis Tarogong',alamat:'Jl. Pasantren No. 1, Pataruman, Tarogong Kidul, Garut 44151',hari:[1,2,3,4,5,6],slots:['08.00–10.00','10.00–12.00','13.00–15.00'],lead:1,span:14}};
 const VAS=[{id:'bsi',name:'BSI',full:'Bank Syariah Indonesia',no:'9001 2345 6789'},{id:'bni',name:'BNI',full:'Bank Negara Indonesia',no:'8808 1234 5678'},{id:'bri',name:'BRI',full:'Bank Rakyat Indonesia',no:'77777 1234 5678'}];
-const PROV=[["Jawa Barat",1],["Aceh",4],["Sumatera Utara",3],["Sumatera Barat",3],["Riau",3],["Kepulauan Riau",3],["Jambi",3],["Sumatera Selatan",3],["Bangka Belitung",3],["Bengkulu",3],["Lampung",3],["DKI Jakarta",2],["Banten",2],["Jawa Tengah",2],["DI Yogyakarta",2],["Jawa Timur",3],["Bali",3],["Nusa Tenggara Barat",4],["Nusa Tenggara Timur",4],["Kalimantan Barat",4],["Kalimantan Tengah",4],["Kalimantan Selatan",4],["Kalimantan Timur",4],["Kalimantan Utara",4],["Sulawesi Utara",4],["Gorontalo",4],["Sulawesi Tengah",4],["Sulawesi Barat",4],["Sulawesi Selatan",4],["Sulawesi Tenggara",4],["Maluku",5],["Maluku Utara",5],["Papua",5],["Papua Barat",5],["Papua Selatan",5],["Papua Tengah",5],["Papua Pegunungan",5],["Papua Barat Daya",5]];
+const PROV=[["Jawa Barat",3],["DKI Jakarta",5],["Banten",7],["Jawa Tengah",8],["DI Yogyakarta",8],["Jawa Timur",9],["Bali",10],["Nusa Tenggara Barat",10],["Nusa Tenggara Timur",13],["Aceh",11],["Sumatera Utara",11],["Sumatera Barat",11],["Riau",11],["Kepulauan Riau",11],["Jambi",11],["Sumatera Selatan",11],["Bangka Belitung",11],["Bengkulu",11],["Lampung",11],["Kalimantan Barat",12],["Kalimantan Tengah",12],["Kalimantan Selatan",12],["Kalimantan Timur",12],["Kalimantan Utara",12],["Sulawesi Utara",13],["Gorontalo",13],["Sulawesi Tengah",13],["Sulawesi Barat",13],["Sulawesi Selatan",13],["Sulawesi Tenggara",13],["Maluku",14],["Maluku Utara",14],["Papua",14],["Papua Barat",14],["Papua Selatan",14],["Papua Tengah",14],["Papua Pegunungan",14],["Papua Barat Daya",14]];
+const KMAP={"Jawa Barat":{"garut":1,"bandung":2,"bandung barat":2,"cimahi":2,"sumedang":2,"tasikmalaya":3,"cirebon":3,"karawang":3,"ciamis":3,"banjar":3,"pangandaran":3,"kuningan":3,"majalengka":3,"indramayu":3,"subang":3,"purwakarta":3,"cianjur":3,"sukabumi":4,"bogor":6,"depok":6,"bekasi":6},"Banten":{"tangerang":6,"tangerang selatan":6,"serang":7,"cilegon":7,"pandeglang":7,"lebak":7}};
+const normKota=x=>String(x||"").toLowerCase().replace(/\b(kabupaten|kab\.?|kota|adm\.?|administrasi)\b/g," ").replace(/[^a-z0-9 ]+/g," ").replace(/\s+/g," ").trim();
+const tierOf=(prov,kota)=>{const p=PROV.find(x=>x[0]===prov);if(!p)return 0;const m=KMAP[prov];return m&&m[normKota(kota)]||p[1]};
 const KOTA_JB=['Kab. Bandung','Kab. Bandung Barat','Kab. Bekasi','Kab. Bogor','Kab. Ciamis','Kab. Cianjur','Kab. Cirebon','Kab. Garut','Kab. Indramayu','Kab. Karawang','Kab. Kuningan','Kab. Majalengka','Kab. Pangandaran','Kab. Purwakarta','Kab. Subang','Kab. Sukabumi','Kab. Sumedang','Kab. Tasikmalaya','Kota Bandung','Kota Banjar','Kota Bekasi','Kota Bogor','Kota Cimahi','Kota Cirebon','Kota Depok','Kota Sukabumi','Kota Tasikmalaya'];
 const KEC_GARUT=['Banjarwangi','Banyuresmi','Bayongbong','Blubur Limbangan','Bungbulang','Caringin','Cibalong','Cibatu','Cibiuk','Cigedug','Cihurip','Cikajang','Cikelet','Cilawu','Cisewu','Cisompet','Cisurupan','Garut Kota','Kadungora','Karangpawitan','Karangtengah','Kersamanah','Leles','Leuwigoong','Malangbong','Mekarmukti','Pakenjeng','Pamulihan','Pameungpeuk','Pangatikan','Pasirwangi','Samarang','Selaawi','Singajaya','Sucinaraja','Sukaresmi','Sukawening','Talegong','Tarogong Kaler','Tarogong Kidul','Wanaraja'];
-const Z1=[0,9000,11000,20000,35000,80000];
+const Z1=[0, 7000, 8000, 10000, 11000, 12000, 13000, 15000, 17000, 20000, 26000, 33000, 40000, 41000, 96000];
+const TLAB=["Garut", "Bandung & sekitar", "Jabar timur/utara (Tasikmalaya, Cirebon, Karawang, dll)", "Sukabumi", "DKI Jakarta", "Bogor, Depok, Bekasi, Tangerang", "Banten lainnya (Serang, dll)", "Jawa Tengah & DIY", "Jawa Timur", "Bali & Nusa Tenggara", "Sumatera", "Kalimantan", "Sulawesi & NTT", "Maluku & Papua"];
 const COUR=[
  {id:'jnt',name:'J&T Express',cls:'jnt',lg:'J&T',svc:[
-  {id:'ez',name:'J&T EZ (reguler)',f:.93,days:[[1,2],[2,3],[3,5],[4,7],[6,10]]},
-  {id:'eco',name:'J&T Economy',f:.8,days:[[3,4],[4,5],[5,7],[6,9],[9,14]]}]},
+  {id:'ez',name:'J&T EZ (reguler)',f:1,min:1,days:[[1,2],[1,2],[2,3],[2,3],[2,3],[2,3],[2,4],[3,5],[3,5],[4,6],[5,7],[6,9],[6,9],[9,14]]},
+  {id:'eco',name:'J&T Economy',f:.7,min:10,days:[[3,4],[3,4],[3,4],[3,4],[3,4],[3,4],[3,4],[3,4],[3,4],[4,6],[5,8],[6,9],[7,10],[10,15]]}]},
  {id:'jne',name:'JNE',cls:'jne',lg:'JNE',svc:[
   {id:'reg',name:'JNE REG (reguler)',f:1,days:[[1,2],[2,3],[3,5],[4,7],[7,12]]},
   {id:'oke',name:'JNE OKE (ekonomis)',f:.85,days:[[3,4],[4,5],[5,7],[6,9],[9,14]]},
@@ -263,7 +267,7 @@ function load(){let a=null;try{const t=localStorage.getItem(CFG.key);if(t)a=JSON
 function loadOut(){try{const t=localStorage.getItem(CFG.outKey);if(t)return JSON.parse(t)}catch(e){}return MEMO||[]}
 /* ===== tarif & biaya ===== */
 function quote(cid,sid,zone,kg){const c=COUR.find(x=>x.id===cid),s=c.svc.find(x=>x.id===sid);
- if(s.max&&zone>s.max)return null;const first=Z1[zone]*s.f,next=Z1[zone]*s.f*.8;const d=s.days[zone-1]||s.days[s.days.length-1];
+ if(!zone||(s.max&&zone>s.max)||(s.min&&zone<s.min))return null;const first=Z1[zone]*s.f,next=Z1[zone]*s.f;const d=s.days[zone-1]||s.days[s.days.length-1];
  return{price:Math.round((first+(kg-1)*next)/500)*500,etd:d[0]===d[1]?d[0]+' hari':d[0]+'–'+d[1]+' hari'}}
 const ceil1000=n=>Math.ceil(n/1000)*1000;
 function newKode(){const u=new Set(ORD.filter(o=>o.status==='Menunggu bayar'||o.status==='Menunggu verifikasi').map(o=>o.kode));let k;do{k=101+Math.floor(Math.random()*899)}while(u.has(k));return k}
@@ -287,7 +291,7 @@ function seed(){
 const S={ono:'',receipt:'',pstep:'bayar',tab:MODE==='admin'?'admin':'home',iname:'',ibukti:'',idone:'',step:1,filter:'Semua',q:'',admin:false,sub:'pesanan',cek:'',ptab:'qris',bukti:'',
  d:{agree:false,nama:'',wa:'',email:'',sebagai:'Umum / Jama’ah',metode:'kirim',same:true,penerima:'',hp:'',prov:'Jawa Barat',kota:'',kec:'',alamat:'',pos:'',catatan:'',qty:1,kurir:'',layanan:'',pdate:'',pslot:'',infaqMode:'min',infaqVal:''}};
 let ORD=[],OUT=[],INF=[];
-const zone=()=>{const p=PROV.find(x=>x[0]===S.d.prov);return p?p[1]:0};
+const zone=()=>tierOf(S.d.prov,S.d.kota);
 const kg=()=>Math.max(1,Math.ceil(S.d.qty*CFG.kgPerEks));
 const cur=()=>{const d=S.d;if(d.metode!=='kirim'||!d.kurir||!zone())return null;return quote(d.kurir,d.layanan,zone(),kg())};
 const infaq=()=>S.d.infaqMode==='min'?CFG.infaqMin*S.d.qty:(parseInt(S.d.infaqVal)||0);
@@ -453,13 +457,12 @@ async function sendInfaq(){const n=($('#iname').value||'').trim();S.iname=n;clr(
  if(!S.ibukti){bad('ibukti','Pilih foto bukti transfer dulu');bad0=1}
  if(bad0)return;const b=$('#isend');b.disabled=true;b.textContent='Mengirim…';
  try{await api('infaq',{nama:n,img:S.ibukti});S.idone=n;S.iname='';S.ibukti='';render()}catch(e){toast(e.message);b.disabled=false;b.textContent='Kirim konfirmasi'}}
-function setView(){const z=(CONF.z1||Z1);
+function setView(){const z=(CONF.tiers||Z1);
  return `<div class="card sec"><h2>QRIS pembayaran</h2><p class="sub">Unggah gambar QRIS ZIS Persis Tarogong. Gambar ini yang ditampilkan ke pemesan di langkah pembayaran.</p>
  ${CONF.qris?`<img src="../api.php?a=qris&v=${CONF.qv}" alt="QRIS saat ini" style="width:200px;max-width:100%;border:1px solid #DDE7E0;border-radius:10px;margin:8px 0">`:'<div class="warn">QRIS belum diunggah. Pemesan belum bisa membayar sampai QRIS diunggah.</div>'}
  <div class="f"><label>${CONF.qris?'Ganti gambar QRIS':'Gambar QRIS'}</label><input type="file" id="qrisf" accept="image/png,image/jpeg,image/webp"><div id="qprev">${S.qrisImg?`<img src="${S.qrisImg}" alt="" style="width:160px;border-radius:8px;margin-top:6px">`:''}</div></div></div>
- <div class="card sec" style="margin-top:14px"><h2>Tarif ongkir J&amp;T per zona</h2><p class="sub">Tarif kilogram pertama (Rp) untuk J&amp;T EZ. Kilogram berikutnya dihitung 80% dari tarif ini, J&amp;T Economy 86% dari EZ, dibulatkan ke Rp 500. Zona 1 = Jawa Barat, 2 = DKI/Banten/Jateng/DIY, 3 = Sumatera/Jatim/Bali, 4 = Kalimantan/Sulawesi/Nusa Tenggara, 5 = Maluku/Papua. Samakan dengan tarif resmi J&amp;T dari Garut.</p>
- <div class="row2">${[1,2,3,4,5].map(i=>`<div class="f"><label>Zona ${i}</label><input type="number" id="z${i}" value="${z[i]}" min="1000" step="500"></div>`).join('')}</div></div>
- <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><button class="btn" id="setsave">Simpan pengaturan</button><button class="btn ghost" id="logout">Keluar</button></div>
+ <div class="card sec" style="margin-top:14px"><h2>Tarif ongkir J&amp;T per wilayah tujuan</h2><p class="sub">Tarif J&amp;T EZ untuk 1 kg dari Garut (Rp). Tarif J&amp;T mengikuti kota/kabupaten tujuan, tidak berbeda antar kecamatan dalam satu kota. J&amp;T Economy otomatis 70% dari EZ dan hanya tersedia untuk Bali dan seterusnya. Nilai awal berasal dari cek tarif jet.co.id/rates; wilayah bertanda * belum dicek langsung. Kilogram berikutnya dihitung sama dengan kilogram pertama.</p>
+ <div class="row2">${TLAB.map((l,i)=>`<div class="f"><label>${l}${[3,7].includes(i+1)?' *':''}</label><input type="number" id="z${i+1}" value="${z[i+1]}" min="1000" step="500"></div>`).join('')}</div></div>
  <div class="card sec" style="margin-top:14px"><h2>Ganti kata sandi admin</h2>
  <div class="f"><label>Kata sandi lama</label><input type="password" id="pw0" autocomplete="current-password"></div>
  <div class="row2"><div class="f"><label>Kata sandi baru (minimal 8 karakter)</label><input type="password" id="pw1" autocomplete="new-password"></div><div class="f"><label>Ulangi kata sandi baru</label><input type="password" id="pw2" autocomplete="new-password"></div></div>
@@ -591,7 +594,7 @@ app.addEventListener('click',e=>{if(e.target.dataset&&e.target.dataset.zoom){e.t
  else if(t.id==='reload'){loadAdmin().then(()=>{toast('Data dimuat ulang');render()}).catch(e=>toast(e.message))}
  else if(t.id==='logout'){api('logout').then(()=>{S.admin=false;ORD=[];INF=[];render()})}
  else if(t.id==='pwsave'){const o=$('#pw0').value,n=$('#pw1').value;if(n.length<8){toast('Kata sandi baru minimal 8 karakter');return}if(n!==$('#pw2').value){toast('Ulangi kata sandi tidak sama');return}api('chpw',{old:o,new:n}).then(()=>{toast('Kata sandi berhasil diganti');['#pw0','#pw1','#pw2'].forEach(i=>$(i).value='')}).catch(e=>toast(e.message))}
- else if(t.id==='setsave'){const z=[1,2,3,4,5].map(i=>+$('#z'+i).value);api('save_settings',{z1:z,qrisImg:S.qrisImg||''}).then(c=>{CONF=c;S.qrisImg='';toast('Pengaturan tersimpan');render()}).catch(e=>toast(e.message))}
+ else if(t.id==='setsave'){const z=TLAB.map((_,i)=>+$('#z'+(i+1)).value);api('save_settings',{tiers:z,qrisImg:S.qrisImg||''}).then(c=>{CONF=c;S.qrisImg='';toast('Pengaturan tersimpan');render()}).catch(e=>toast(e.message))}
  else if(t.dataset.no)modal(t.dataset.no)});
 app.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='pin')pin()});
 async function pin(){try{await api('login',{pw:$('#pin').value});S.admin=true;await loadAdmin();render()}catch(e){const el=$('#pe');el.textContent=e.message;el.style.display='block'}}
@@ -612,7 +615,7 @@ function route(){const h=location.hash;if(MODE==='admin'){S.tab='admin';render()
 if(MODE==='admin'){['tF','tI','tC'].forEach(i=>$('#'+i).remove());$('#bname').innerHTML='Admin Infaq Kalender<small>Pesantren Persis Tarogong</small>';document.title='Admin – Infaq Kalender'}
 document.addEventListener('click',e=>{const t=e.target.closest('#hd [data-nav]');if(t)location.hash='home'});
 addEventListener('hashchange',route);route();
-api('config').then(c=>{CONF=c;if(c.z1)Z1.splice(0,6,...c.z1);render()}).catch(()=>{});
+api('config').then(c=>{CONF=c;if(c.tiers)Z1.splice(0,Z1.length,...c.tiers);render()}).catch(()=>{});
 if(MODE==='admin')api('me').then(async m=>{if(m.admin){S.admin=true;await loadAdmin();render()}}).catch(()=>{});
 </script>
 </body>

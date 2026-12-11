@@ -12,8 +12,12 @@ session_name('ikal');
 session_set_cookie_params(['lifetime'=>0,'path'=>'/','secure'=>!empty($_SERVER['HTTPS']),'httponly'=>true,'samesite'=>'Strict']);
 
 const INFAQ_MIN = 50000, DISKON = 7000, KG_EKS = 0.25, MAX_QTY = 100, EXP_H = 48;
-$PROV = ["Jawa Barat"=>1,"Aceh"=>4,"Sumatera Utara"=>3,"Sumatera Barat"=>3,"Riau"=>3,"Kepulauan Riau"=>3,"Jambi"=>3,"Sumatera Selatan"=>3,"Bangka Belitung"=>3,"Bengkulu"=>3,"Lampung"=>3,"DKI Jakarta"=>2,"Banten"=>2,"Jawa Tengah"=>2,"DI Yogyakarta"=>2,"Jawa Timur"=>3,"Bali"=>3,"Nusa Tenggara Barat"=>4,"Nusa Tenggara Timur"=>4,"Kalimantan Barat"=>4,"Kalimantan Tengah"=>4,"Kalimantan Selatan"=>4,"Kalimantan Timur"=>4,"Kalimantan Utara"=>4,"Sulawesi Utara"=>4,"Gorontalo"=>4,"Sulawesi Tengah"=>4,"Sulawesi Barat"=>4,"Sulawesi Selatan"=>4,"Sulawesi Tenggara"=>4,"Maluku"=>5,"Maluku Utara"=>5,"Papua"=>5,"Papua Barat"=>5,"Papua Selatan"=>5,"Papua Tengah"=>5,"Papua Pegunungan"=>5,"Papua Barat Daya"=>5];
-$SVC = ['ez'=>['name'=>'J&T EZ (reguler)','f'=>.93,'days'=>[[1,2],[2,3],[3,5],[4,7],[6,10]]],'eco'=>['name'=>'J&T Economy','f'=>.8,'days'=>[[3,4],[4,5],[5,7],[6,9],[9,14]]]];
+$PROV = ["Jawa Barat"=>3, "DKI Jakarta"=>5, "Banten"=>7, "Jawa Tengah"=>8, "DI Yogyakarta"=>8, "Jawa Timur"=>9, "Bali"=>10, "Nusa Tenggara Barat"=>10, "Nusa Tenggara Timur"=>13, "Aceh"=>11, "Sumatera Utara"=>11, "Sumatera Barat"=>11, "Riau"=>11, "Kepulauan Riau"=>11, "Jambi"=>11, "Sumatera Selatan"=>11, "Bangka Belitung"=>11, "Bengkulu"=>11, "Lampung"=>11, "Kalimantan Barat"=>12, "Kalimantan Tengah"=>12, "Kalimantan Selatan"=>12, "Kalimantan Timur"=>12, "Kalimantan Utara"=>12, "Sulawesi Utara"=>13, "Gorontalo"=>13, "Sulawesi Tengah"=>13, "Sulawesi Barat"=>13, "Sulawesi Selatan"=>13, "Sulawesi Tenggara"=>13, "Maluku"=>14, "Maluku Utara"=>14, "Papua"=>14, "Papua Barat"=>14, "Papua Selatan"=>14, "Papua Tengah"=>14, "Papua Pegunungan"=>14, "Papua Barat Daya"=>14];
+$KOTA = ["Jawa Barat"=>["garut"=>1, "bandung"=>2, "bandung barat"=>2, "cimahi"=>2, "sumedang"=>2, "tasikmalaya"=>3, "cirebon"=>3, "karawang"=>3, "ciamis"=>3, "banjar"=>3, "pangandaran"=>3, "kuningan"=>3, "majalengka"=>3, "indramayu"=>3, "subang"=>3, "purwakarta"=>3, "cianjur"=>3, "sukabumi"=>4, "bogor"=>6, "depok"=>6, "bekasi"=>6], "Banten"=>["tangerang"=>6, "tangerang selatan"=>6, "serang"=>7, "cilegon"=>7, "pandeglang"=>7, "lebak"=>7]];
+$TLAB = ["Garut", "Bandung & sekitar", "Jabar timur/utara (Tasikmalaya, Cirebon, Karawang, dll)", "Sukabumi", "DKI Jakarta", "Bogor, Depok, Bekasi, Tangerang", "Banten lainnya (Serang, dll)", "Jawa Tengah & DIY", "Jawa Timur", "Bali & Nusa Tenggara", "Sumatera", "Kalimantan", "Sulawesi & NTT", "Maluku & Papua"];
+$TPRICE = [0, 7000, 8000, 10000, 11000, 12000, 13000, 15000, 17000, 20000, 26000, 33000, 40000, 41000, 96000];
+$SVC = ['ez'=>['name'=>'J&T EZ (reguler)','f'=>1.0,'min'=>1,'days'=>[[1,2],[1,2],[2,3],[2,3],[2,3],[2,3],[2,4],[3,5],[3,5],[4,6],[5,7],[6,9],[6,9],[9,14]]],'eco'=>['name'=>'J&T Economy','f'=>0.7,'min'=>10,'days'=>[[3,4],[3,4],[3,4],[3,4],[3,4],[3,4],[3,4],[3,4],[3,4],[4,6],[5,8],[6,9],[7,10],[10,15]]]];
+const NEXTF = 1.0;
 $SLOTS = ['08.00–10.00','10.00–12.00','13.00–15.00'];
 $STAT = ['Menunggu bayar','Menunggu verifikasi','Dibayar','Dikemas','Dikirim','Siap diambil','Selesai','Kedaluwarsa'];
 
@@ -43,10 +47,12 @@ function t(?string $s, int $n): string { return mb_substr(trim((string)$s), 0, $
 function waok(string $v): bool { return (bool)preg_match('/^(\+?62|0)8\d{8,12}$/', preg_replace('/[\s-]/','',$v)); }
 function wan(string $v): string { return preg_replace('/\D/','',$v); }
 function w4(string $v): string { return substr(wan($v), -4); }
-function z1(): array { $z = setting('z1'); return (is_array($z) && count($z)===6) ? array_map('floatval',$z) : [0,9000,11000,20000,35000,80000]; }
+function tiers(): array { global $TPRICE; $z = setting('tiers'); return (is_array($z) && count($z)===15) ? array_map('floatval',$z) : array_map('floatval',$TPRICE); }
+function norm_kota(string $s): string { $s = mb_strtolower($s); $s = preg_replace('/\b(kabupaten|kab\.?|kota|adm\.?|administrasi)\b/u', ' ', $s); $s = preg_replace('/[^a-z0-9 ]+/u', ' ', $s); return trim(preg_replace('/\s+/', ' ', $s)); }
+function tier_of(string $prov, string $kota): int { global $PROV, $KOTA; $t = $PROV[$prov] ?? 0; if ($t && isset($KOTA[$prov])) { $k = norm_kota($kota); if (isset($KOTA[$prov][$k])) return $KOTA[$prov][$k]; } return $t; }
 function quote(string $s, int $zone, int $kg): ?array {
-  global $SVC; if (!isset($SVC[$s]) || $zone<1) return null; $z = z1(); $f = $SVC[$s]['f'];
-  $first = $z[$zone]*$f; $next = $z[$zone]*$f*.8; $d = $SVC[$s]['days'][min($zone-1, count($SVC[$s]['days'])-1)];
+  global $SVC; if (!isset($SVC[$s]) || $zone<1 || $zone>14 || $zone < $SVC[$s]['min']) return null; $z = tiers(); $f = $SVC[$s]['f'];
+  $first = $z[$zone]*$f; $next = $z[$zone]*$f*NEXTF; $d = $SVC[$s]['days'][$zone-1];
   return ['price'=>(int)(round(($first+($kg-1)*$next)/500)*500), 'etd'=>$d[0]===$d[1] ? $d[0].' hari' : $d[0].'–'.$d[1].' hari'];
 }
 function image_from_dataurl(string $u, int $max = 3000000): array {
@@ -66,7 +72,7 @@ function adm(array $o): array { $x = $o; $x['hasBukti'] = !empty($o['buktiFile']
 $a = $_GET['a'] ?? '';
 switch ($a) {
 case 'config':
-  out(['z1'=>z1(), 'qris'=>(bool)setting('qris'), 'qv'=>(int)setting('qv', 0), 'infaqMin'=>INFAQ_MIN]);
+  out(['tiers'=>tiers(), 'tlabels'=>$GLOBALS['TLAB'], 'qris'=>(bool)setting('qris'), 'qv'=>(int)setting('qv', 0), 'infaqMin'=>INFAQ_MIN]);
 case 'qris':
   $f = setting('qris'); if (!$f) { http_response_code(404); exit; } send_img($f);
 case 'order':
@@ -83,7 +89,7 @@ case 'order':
     $prov = t($d['prov'] ?? '', 40); if (!isset($PROV[$prov])) fail('Provinsi tidak valid');
     $kota = t($d['kota'] ?? '', 60); $kec = t($d['kec'] ?? '', 60); $alamat = t($d['alamat'] ?? '', 300); $pos = t($d['pos'] ?? '', 5);
     if ($kota === '' || $kec === '' || $alamat === '' || !preg_match('/^\d{5}$/', $pos)) fail('Alamat pengiriman belum lengkap');
-    $layanan = (string)($d['layanan'] ?? ''); $q = quote($layanan, $PROV[$prov], $kg); if (!$q) fail('Pilih layanan pengiriman');
+    $layanan = (string)($d['layanan'] ?? ''); $q = quote($layanan, tier_of($prov, $kota), $kg); if (!$q) fail('Pilih layanan pengiriman yang tersedia untuk tujuan ini');
     $ong = $q['price']; $etd = $q['etd'];
   } else {
     $pdate = (string)($d['pdate'] ?? ''); $pslot = (string)($d['pslot'] ?? '');
@@ -146,9 +152,9 @@ case 'chpw':
   if (file_put_contents($DATA.'/admin.json', json_encode(['hash'=>password_hash($n, PASSWORD_DEFAULT)]), LOCK_EX) === false) fail('Gagal menyimpan', 500);
   out(['ok'=>true]);
 case 'save_settings':
-  admin_only(); $d = body(); $z = $d['z1'] ?? null;
-  if (is_array($z) && count($z) === 5) { $zz = [0]; foreach ($z as $v) { $v = (int)$v; if ($v < 1000 || $v > 500000) fail('Tarif zona tidak wajar'); $zz[] = $v; } setSetting('z1', $zz); }
+  admin_only(); $d = body();
+  $t = $d['tiers'] ?? null; if (is_array($t) && count($t) === 14) { $tt = [0]; foreach ($t as $v) { $v = (int)$v; if ($v < 1000 || $v > 500000) fail('Tarif tidak wajar'); $tt[] = $v; } setSetting('tiers', $tt); }
   if (!empty($d['qrisImg'])) { [$bin, $ext] = image_from_dataurl((string)$d['qrisImg'], 4000000); setSetting('qris', save_img('qris', $bin, $ext)); setSetting('qv', time()); }
-  out(['ok'=>true, 'z1'=>z1(), 'qris'=>(bool)setting('qris'), 'qv'=>(int)setting('qv', 0)]);
+  out(['ok'=>true, 'tiers'=>tiers(), 'tlabels'=>$GLOBALS['TLAB'], 'qris'=>(bool)setting('qris'), 'qv'=>(int)setting('qv', 0)]);
 default: fail('Tidak dikenal', 404);
 }
