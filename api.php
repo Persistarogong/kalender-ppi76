@@ -165,7 +165,7 @@ case 'infaq':
   [$bin, $ext] = image_from_dataurl((string)($d['img'] ?? ''));
   $p = db(); $max = 0; foreach ($p->query("SELECT id FROM infaq")->fetchAll(PDO::FETCH_COLUMN) as $id) $max = max($max, (int)substr($id, 4));
   $id = 'INF-'.str_pad((string)($max+1), 4, '0', STR_PAD_LEFT);
-  $row = ['id'=>$id, 'ts'=>time()*1000, 'nama'=>$nama, 'file'=>save_img($id, $bin, $ext), 'dicatat'=>false];
+  $row = ['id'=>$id, 'ts'=>time()*1000, 'nama'=>$nama, 'file'=>save_img($id, $bin, $ext), 'dicatat'=>false, 'nominal'=>max(0, min(99999999, (int)($d['nominal'] ?? 0)))];
   $p->prepare("INSERT INTO infaq VALUES(?,?,?)")->execute([$id, $row['ts'], json_encode($row)]); out(['ok'=>true, 'id'=>$id]);
 case 'login':
   limit('login', 10); $d = body(); $c = @json_decode((string)@file_get_contents($DATA.'/admin.json'), true);
@@ -185,7 +185,20 @@ case 'update':
 case 'proofimg': admin_only(); $o = load_order((string)($_GET['no'] ?? '')); if (!$o || empty($o['buktiFile'])) { http_response_code(404); exit; } send_img($o['buktiFile']);
 case 'infaq_list': admin_only(); $r = db()->query("SELECT data FROM infaq ORDER BY ts DESC")->fetchAll(PDO::FETCH_COLUMN); out(array_map(function($j){ $x = json_decode($j, true); $x['bukti'] = 'api.php?a=infproof&id='.rawurlencode($x['id']); unset($x['file']); return $x; }, $r));
 case 'infproof': admin_only(); $s = db()->prepare("SELECT data FROM infaq WHERE id=?"); $s->execute([(string)($_GET['id'] ?? '')]); $j = $s->fetchColumn(); if (!$j) { http_response_code(404); exit; } send_img(json_decode($j, true)['file']);
-case 'infaq_mark': admin_only(); $d = body(); $s = db()->prepare("SELECT data FROM infaq WHERE id=?"); $s->execute([(string)($d['id'] ?? '')]); $j = $s->fetchColumn(); if (!$j) fail('Tidak ditemukan', 404); $x = json_decode($j, true); $x['dicatat'] = !empty($d['dicatat']); db()->prepare("UPDATE infaq SET data=? WHERE id=?")->execute([json_encode($x), $x['id']]); out(['ok'=>true]);
+case 'infaq_mark': admin_only(); $d = body(); $s = db()->prepare("SELECT data FROM infaq WHERE id=?"); $s->execute([(string)($d['id'] ?? '')]); $j = $s->fetchColumn(); if (!$j) fail('Tidak ditemukan', 404); $x = json_decode($j, true); if (isset($d['dicatat'])) $x['dicatat'] = !empty($d['dicatat']); if (isset($d['nominal'])) { $x['nominal'] = max(0, min(99999999, (int)$d['nominal'])); $x['nomEdit'] = true; } db()->prepare("UPDATE infaq SET data=? WHERE id=?")->execute([json_encode($x), $x['id']]); out(['ok'=>true]);
+case 'infaq_link':
+  admin_only(); $d = body(); $s = db()->prepare("SELECT data FROM infaq WHERE id=?"); $s->execute([(string)($d['id'] ?? '')]); $j = $s->fetchColumn(); if (!$j) fail('Konfirmasi infaq tidak ditemukan', 404); $x = json_decode($j, true);
+  if (!empty($x['link'])) fail('Bukti ini sudah dihubungkan ke pesanan '.$x['link']);
+  $o = load_order(strtoupper(t($d['no'] ?? '', 20))); if (!$o) fail('Pesanan tidak ditemukan', 404);
+  if (($o['via'] ?? '') === 'Tunai') fail('Pesanan ini dibayar tunai, tidak butuh bukti transfer');
+  if (!in_array($o['status'], ['Menunggu bayar','Menunggu verifikasi'], true)) fail('Pesanan ini sudah tidak menunggu pembayaran');
+  $src = $DATA.'/proofs/'.basename((string)$x['file']); $bin = @file_get_contents($src); if ($bin === false) fail('File bukti tidak ditemukan', 500);
+  $nom = (int)($x['nominal'] ?? 0);
+  $o['buktiFile'] = save_img($o['no'], $bin, pathinfo($src, PATHINFO_EXTENSION)); $o['buktiHash'] = sha1($bin); $o['buktiAt'] = time()*1000; $o['tolak'] = '';
+  $o['auto'] = ['ok'=>false, 'dup'=>false, 'read'=>$nom > 0, 'nominal'=>$nom, 'cocok'=>$nom > 0 && $nom === (int)$o['total'], 'src'=>'dipindahkan dari konfirmasi infaq '.$x['id']];
+  $o['status'] = 'Menunggu verifikasi'; put_order($o);
+  $x['link'] = $o['no']; $x['linkAt'] = time()*1000; $x['dicatat'] = true;
+  db()->prepare("UPDATE infaq SET data=? WHERE id=?")->execute([json_encode($x), $x['id']]); out(['ok'=>true, 'no'=>$o['no'], 'cocok'=>$o['auto']['cocok']]);
 case 'chpw':
   admin_only(); limit('chpw', 10); $d = body(); $c = @json_decode((string)@file_get_contents($DATA.'/admin.json'), true); $n = (string)($d['new'] ?? '');
   if (!$c || !password_verify((string)($d['old'] ?? ''), $c['hash'] ?? '')) { usleep(400000); fail('Kata sandi lama salah', 403); }
