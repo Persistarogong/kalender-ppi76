@@ -460,6 +460,10 @@ function setView(){const z=(CONF.z1||Z1);
  <div class="card sec" style="margin-top:14px"><h2>Tarif ongkir J&amp;T per zona</h2><p class="sub">Tarif kilogram pertama (Rp) untuk J&amp;T EZ. Kilogram berikutnya dihitung 80% dari tarif ini, J&amp;T Economy 86% dari EZ, dibulatkan ke Rp 500. Zona 1 = Jawa Barat, 2 = DKI/Banten/Jateng/DIY, 3 = Sumatera/Jatim/Bali, 4 = Kalimantan/Sulawesi/Nusa Tenggara, 5 = Maluku/Papua. Samakan dengan tarif resmi J&amp;T dari Garut.</p>
  <div class="row2">${[1,2,3,4,5].map(i=>`<div class="f"><label>Zona ${i}</label><input type="number" id="z${i}" value="${z[i]}" min="1000" step="500"></div>`).join('')}</div></div>
  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><button class="btn" id="setsave">Simpan pengaturan</button><button class="btn ghost" id="logout">Keluar</button></div>
+ <div class="card sec" style="margin-top:14px"><h2>Ganti kata sandi admin</h2>
+ <div class="f"><label>Kata sandi lama</label><input type="password" id="pw0" autocomplete="current-password"></div>
+ <div class="row2"><div class="f"><label>Kata sandi baru (minimal 8 karakter)</label><input type="password" id="pw1" autocomplete="new-password"></div><div class="f"><label>Ulangi kata sandi baru</label><input type="password" id="pw2" autocomplete="new-password"></div></div>
+ <button class="btn" id="pwsave" style="margin-top:8px">Ganti kata sandi</button></div>
  <div class="card sec" style="margin-top:14px"><h2>Ringkas</h2><p class="sub">Pesanan masuk otomatis ke tab Pesanan. Cocokkan nominal bukti transfer dengan total (3 digit terakhir adalah kode unik) sebelum menekan Konfirmasi pembayaran.</p></div>`}
 function infList(){const q=S.q.toLowerCase();const a=INF.filter(x=>!q||x.nama.toLowerCase().includes(q)||x.id.toLowerCase().includes(q));
  return `${a.map(x=>`<div class="ic2"><img src="${x.bukti}" alt="Bukti ${esc(x.nama)}" data-zoom="1"><div style="margin-top:8px"><b>${esc(x.nama)}</b></div><div style="color:var(--mute);font-size:13.5px">${x.id} · ${fmtT(x.ts)}</div><label class="chk" style="margin-top:6px"><input type="checkbox" data-icat="${x.id}" ${x.dicatat?'checked':''}><span>Sudah dicatat</span></label></div>`).join('')||'<p style="color:var(--mute)">Belum ada data.</p>'}`}
@@ -586,6 +590,7 @@ app.addEventListener('click',e=>{if(e.target.dataset&&e.target.dataset.zoom){e.t
  else if(t.id==='clrwa'){OUT=[];saveOut();render()}
  else if(t.id==='reload'){loadAdmin().then(()=>{toast('Data dimuat ulang');render()}).catch(e=>toast(e.message))}
  else if(t.id==='logout'){api('logout').then(()=>{S.admin=false;ORD=[];INF=[];render()})}
+ else if(t.id==='pwsave'){const o=$('#pw0').value,n=$('#pw1').value;if(n.length<8){toast('Kata sandi baru minimal 8 karakter');return}if(n!==$('#pw2').value){toast('Ulangi kata sandi tidak sama');return}api('chpw',{old:o,new:n}).then(()=>{toast('Kata sandi berhasil diganti');['#pw0','#pw1','#pw2'].forEach(i=>$(i).value='')}).catch(e=>toast(e.message))}
  else if(t.id==='setsave'){const z=[1,2,3,4,5].map(i=>+$('#z'+i).value);api('save_settings',{z1:z,qrisImg:S.qrisImg||''}).then(c=>{CONF=c;S.qrisImg='';toast('Pengaturan tersimpan');render()}).catch(e=>toast(e.message))}
  else if(t.dataset.no)modal(t.dataset.no)});
 app.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='pin')pin()});

@@ -139,6 +139,12 @@ case 'proofimg': admin_only(); $o = load_order((string)($_GET['no'] ?? '')); if 
 case 'infaq_list': admin_only(); $r = db()->query("SELECT data FROM infaq ORDER BY ts DESC")->fetchAll(PDO::FETCH_COLUMN); out(array_map(function($j){ $x = json_decode($j, true); $x['bukti'] = 'api.php?a=infproof&id='.rawurlencode($x['id']); unset($x['file']); return $x; }, $r));
 case 'infproof': admin_only(); $s = db()->prepare("SELECT data FROM infaq WHERE id=?"); $s->execute([(string)($_GET['id'] ?? '')]); $j = $s->fetchColumn(); if (!$j) { http_response_code(404); exit; } send_img(json_decode($j, true)['file']);
 case 'infaq_mark': admin_only(); $d = body(); $s = db()->prepare("SELECT data FROM infaq WHERE id=?"); $s->execute([(string)($d['id'] ?? '')]); $j = $s->fetchColumn(); if (!$j) fail('Tidak ditemukan', 404); $x = json_decode($j, true); $x['dicatat'] = !empty($d['dicatat']); db()->prepare("UPDATE infaq SET data=? WHERE id=?")->execute([json_encode($x), $x['id']]); out(['ok'=>true]);
+case 'chpw':
+  admin_only(); limit('chpw', 10); $d = body(); $c = @json_decode((string)@file_get_contents($DATA.'/admin.json'), true); $n = (string)($d['new'] ?? '');
+  if (!$c || !password_verify((string)($d['old'] ?? ''), $c['hash'] ?? '')) { usleep(400000); fail('Kata sandi lama salah', 403); }
+  if (strlen($n) < 8) fail('Kata sandi baru minimal 8 karakter');
+  if (file_put_contents($DATA.'/admin.json', json_encode(['hash'=>password_hash($n, PASSWORD_DEFAULT)]), LOCK_EX) === false) fail('Gagal menyimpan', 500);
+  out(['ok'=>true]);
 case 'save_settings':
   admin_only(); $d = body(); $z = $d['z1'] ?? null;
   if (is_array($z) && count($z) === 5) { $zz = [0]; foreach ($z as $v) { $v = (int)$v; if ($v < 1000 || $v > 500000) fail('Tarif zona tidak wajar'); $zz[] = $v; } setSetting('z1', $zz); }
