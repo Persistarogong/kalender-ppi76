@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="id" data-mode="public">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Infaq Kalender Pesantren Persis Tarogong</title>
+<link rel="icon" type="image/png" href="./img/favicon.png">
+<link rel="apple-touch-icon" href="./img/apple-touch-icon.png">
+<meta name="claude:search" content="Prototipe aplikasi pemesanan kalender 2027 dalam bahasa Indonesia. Pemesan mengisi form bertahap, memilih kirim lewat J&T atau JNE dengan diskon ongkir, atau ambil langsung di pesantren dengan jadwal, membayar lewat QRIS atau Virtual Account lalu mengunggah bukti. Tab Cek menampilkan status pesanan, tab Admin memverifikasi pembayaran, mengubah status, dan memperlihatkan log notifikasi WhatsApp. Tampilan hijau bersih.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F6FAF7;--card:#fff;--ink:#1F3329;--mute:#5E7167;--line:#CFE0D3;--brand:#2E6A47;--brand-d:#245437;--soft:#E8F3EC;--red:#C93A25;--amber:#B7791F;--blue:#2563B8;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Source Sans 3',system-ui,sans-serif;font-size:16px;line-height:1.5;-webkit-text-size-adjust:100%}
+h1,h2,h3{margin:0;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #49A3AE;outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{position:sticky;top:0;z-index:20;background:rgba(246,250,247,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .in{max-width:980px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:10px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;line-height:1.15;flex:1;min-width:0}
+.brand small{display:block;font-weight:500;color:var(--mute);font-size:12.5px}
+.brand svg{flex:none}
+.brand div{min-width:0;font-size:15.5px}
+.tabs{display:flex;gap:2px;background:var(--soft);padding:4px;border-radius:999px;flex:none}
+.tabs button{border:0;background:none;padding:7px 12px;border-radius:999px;font-weight:600;color:var(--mute);cursor:pointer;white-space:nowrap}
+ @font-face{font-family:'IRAN';src:url(img/IRAN.ttf) format('truetype');font-display:swap}
+html[data-mode=public] .top{display:none}html[data-mode=admin] #hd{display:none}
+.bar{background:#fff;border-bottom:1px solid #DDE7E0;position:sticky;top:0;z-index:20}
+.bar .in{max-width:980px;margin:0 auto;padding:8px 16px;display:flex;align-items:center;gap:12px}
+.bar a.lg{display:block;flex:1;min-width:0}.bar img{height:38px;width:auto;display:block}
+.hdr{position:relative;overflow:hidden;min-height:268px;background:radial-gradient(60% 90% at 88% 20%,#E9E4F4 0,transparent 60%),radial-gradient(70% 100% at 10% 0,#DDF1E8 0,transparent 65%),linear-gradient(110deg,#E2F2EA 0%,#F2F7EF 45%,#FBEFE3 100%)}
+.hdr .rs{position:absolute;right:0;top:0;width:150px;pointer-events:none;transform:scaleX(-1)}
+.hdr .in{max-width:980px;margin:0 auto;padding:30px 16px 0;position:relative;display:grid;grid-template-columns:1fr 470px;gap:10px;min-height:268px}
+.hdr .tx{padding:34px 0 24px 0;align-self:center}
+.hdr .tx img{width:min(330px,100%);display:block}
+.hdr .yr{font-weight:800;font-size:clamp(84px,10.5vw,112px);line-height:.95;color:#4F9273;letter-spacing:-2px;margin-top:14px}
+.hdr .hj{font-family:'IRAN','Source Sans 3',sans-serif;font-size:clamp(38px,5vw,52px);line-height:1.1;color:#4F9273;direction:rtl;text-align:left;margin-top:2px}
+.hdr .mk{position:relative;height:268px}
+.hdr .mk img{position:absolute;width:56%;height:auto;border-radius:3px;box-shadow:0 10px 28px rgba(35,60,48,.28)}
+.hdr .m1{left:0;top:26px;transform:rotate(-3deg)}.hdr .m2{left:28%;top:6px;transform:rotate(1.5deg)}.hdr .m3{right:0;top:60px;transform:rotate(3deg)}
+.hdr .ttl{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-weight:700;color:#2E6A47;letter-spacing:.3px}
+.adl{position:absolute;top:10px;left:12px;z-index:5;font-size:12.5px;font-weight:600;color:#2E6A47;background:rgba(255,255,255,.7);border:1px solid rgba(46,106,71,.25);border-radius:999px;padding:3px 11px;text-decoration:none}.adl:hover{background:#2E6A47;color:#fff}
+.bk{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--brand);background:#fff;color:var(--brand);font-weight:700;border-radius:999px;padding:8px 16px;cursor:pointer;font:inherit;font-weight:700;flex:none}
+.bk:hover{background:var(--brand);color:#fff}
+@media(max-width:760px){.hdr .in{grid-template-columns:1fr;padding-top:22px}.hdr .tx{padding:50px 0 0}.hdr .tx img{width:min(250px,70%)}.hdr .yr{font-size:76px;margin-top:8px}.hdr .hj{font-size:36px}.hdr .mk{height:200px;margin:-30px -16px 0}.hdr .mk img{width:48%}.hdr .m1{left:-2%;top:40px}.hdr .m2{left:26%;top:20px}.hdr .m3{right:-2%;top:56px}.hdr .rs{width:92px}.hdr{min-height:0}}
+.stp{display:flex;align-items:flex-start;list-style:none;padding:0;margin:0 0 6px}
+.stp li{flex:1;position:relative;text-align:center;font-size:12.5px;color:var(--mute);font-weight:600}
+.stp li::before{content:'';position:absolute;top:13px;left:-50%;width:100%;border-top:3px dotted #BFD3C7;z-index:0}
+.stp li:first-child::before{display:none}
+.stp li.done::before,.stp li.cur::before{border-top-color:var(--brand)}
+.stp li b{position:relative;z-index:1;display:grid;place-items:center;width:28px;height:28px;margin:0 auto 5px;border-radius:50%;background:#fff;border:2px solid #BFD3C7;font-size:13px;color:var(--mute)}
+.stp li.done b{background:var(--brand);border-color:var(--brand);color:#fff}
+.stp li.cur b{border-color:var(--brand);color:var(--brand);box-shadow:0 0 0 4px rgba(46,106,71,.16)}
+.stp li.cur,.stp li.done{color:var(--brand)}
+.stp li span{display:none}
+.stl{text-align:center;font-weight:700;color:var(--brand);margin:0 0 12px}
+@media(min-width:640px){.stp li span{display:block}.stl{display:none}.stp{margin-bottom:16px}}
+.intro p{margin:0 0 12px;line-height:1.6}
+.intro{margin-bottom:14px}
+.bkt{position:absolute;top:10px;left:12px;z-index:5;padding:5px 13px;font-size:13.5px}
+.stepnote{background:#EEF5F0;border-radius:12px;padding:10px 14px;margin-bottom:12px}
+.hm{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:6px 0 14px}
+.hb{display:flex;flex-direction:column;gap:8px;text-align:left;border:2px solid var(--line,#DDE7E0);background:#fff;border-radius:18px;padding:22px 20px;cursor:pointer;font:inherit;color:inherit;transition:.15s}
+.hb:hover,.hb:focus-visible{border-color:var(--brand);box-shadow:0 6px 20px rgba(46,106,71,.14);transform:translateY(-1px)}
+.hb .ic{width:46px;height:46px;border-radius:13px;background:var(--soft);display:grid;place-items:center;font-size:24px}
+.hb b{font-size:19px}.hb span{color:var(--mute);font-size:15px}
+.hb.pri{background:var(--brand);border-color:var(--brand);color:#fff}.hb.pri span{color:#fff;opacity:.9}.hb.pri .ic{background:rgba(255,255,255,.18)}
+.ty{text-align:center;padding:34px 22px}.ty .ar{font-size:30px;color:var(--brand);margin-bottom:6px}.ty h2{font-size:26px;margin:0 0 10px}.ty p{margin:10px auto;max-width:520px;line-height:1.6}
+.ig{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.ic2{border:1px solid #DDE7E0;border-radius:14px;padding:12px;background:#fff}.ic2 img{width:100%;height:150px;object-fit:cover;border-radius:10px;cursor:zoom-in;background:#f4f7f5}.ic2 img.big{height:auto;cursor:zoom-out}
+@media(max-width:640px){.hm{grid-template-columns:1fr}.top .in{flex-wrap:wrap}.tabs{width:100%}.tabs button{flex:1;padding:7px 4px;font-size:13.5px}}
+.tabs button[aria-selected=true]{background:var(--brand);color:#fff}
+.tabs .cnt{display:inline-block;min-width:18px;padding:0 5px;margin-left:4px;border-radius:9px;background:var(--red);color:#fff;font-size:12px;line-height:18px}
+.proto{background:#FFF4D6;color:#6B4A00;font-size:13.5px;text-align:center;padding:6px 12px;border-bottom:1px solid #F0DFA6}
+main{max-width:980px;margin:0 auto;padding:18px 16px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
+.hero{background:linear-gradient(135deg,#2E6A47,#3E8A63);color:#fff;border:0;margin-bottom:14px}
+.hero h1{font-size:clamp(24px,5.5vw,34px);line-height:1.15}
+.hero p{margin:8px 0 0;opacity:.92}
+.steps{display:flex;gap:6px;margin:0 0 14px;padding:0;list-style:none}
+.steps li{flex:1;text-align:center;font-size:12.5px;color:var(--mute);font-weight:600}
+.steps li i{display:block;height:6px;border-radius:6px;background:var(--line);margin-bottom:5px}
+.steps li.on{color:var(--brand)}.steps li.on i{background:var(--brand)}
+.steps li span{display:none}
+@media(min-width:640px){.steps li span{display:inline}}
+.lay{display:grid;gap:14px}
+@media(min-width:860px){.lay.two{grid-template-columns:1fr 320px;align-items:start}}
+.sec h2{font-size:21px;margin-bottom:4px}
+.sec .sub{color:var(--mute);margin:0 0 16px}
+.f{margin-bottom:14px}
+.f label,.f .lb{display:block;font-weight:600;margin-bottom:5px}
+.f .req{color:var(--red)}
+.f .hint{font-size:13.5px;color:var(--mute);margin-top:4px}
+.f input[type=text],.f input[type=tel],.f input[type=email],.f input[type=number],.f input[type=file],.f select,.f textarea,.pin input{width:100%;padding:11px 12px;border:1px solid #B9CEBF;border-radius:12px;background:#fff;min-height:46px}
+.f textarea{min-height:84px;resize:vertical}
+.f.bad input,.f.bad select,.f.bad textarea{border-color:var(--red);background:#FFF6F4}
+.err{color:var(--red);font-size:13.5px;margin-top:4px;display:none}
+.f.bad .err{display:block}
+.row2{display:grid;gap:0 12px}
+@media(min-width:640px){.row2{grid-template-columns:1fr 1fr}}
+.f label.chk,.f label.opt,.chk{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.chk input{width:20px;height:20px;margin-top:2px;accent-color:var(--brand);flex:none}
+.rules{margin:0 0 16px;padding-left:22px}.rules li{margin-bottom:6px}
+.nav{display:flex;gap:10px;justify-content:space-between;margin-top:18px}
+.btn{border:0;background:var(--brand);color:#fff;font-weight:700;padding:12px 22px;border-radius:12px;cursor:pointer;min-height:46px}
+.btn:hover{background:var(--brand-d)}
+.btn.ghost{background:#fff;color:var(--brand);border:1px solid var(--brand)}
+.btn.sm{padding:7px 14px;min-height:36px;font-size:14.5px;border-radius:10px}
+.btn.wa{background:#1F9D55}
+.btn.red{background:#fff;color:var(--red);border:1px solid var(--red)}
+.qty{display:inline-flex;align-items:center;border:1px solid #B9CEBF;border-radius:12px;overflow:hidden;background:#fff}
+.qty button{width:46px;height:46px;border:0;background:var(--soft);font-size:22px;cursor:pointer;color:var(--brand);font-weight:700}
+.qty input{width:64px;text-align:center;border:0!important;border-radius:0!important;min-height:46px!important;padding:0!important}
+.choice{display:grid;gap:10px}
+@media(min-width:640px){.choice{grid-template-columns:1fr 1fr}}
+.choice label{border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;gap:10px;align-items:flex-start;cursor:pointer;margin:0;font-weight:600}
+.choice label.sel{border-color:var(--brand);background:#F0F8F3}
+.choice input{width:20px;height:20px;accent-color:var(--brand);flex:none;margin-top:2px}
+.choice small{display:block;font-weight:400;color:var(--mute)}
+.courier{border:1px solid var(--line);border-radius:14px;margin-bottom:12px;overflow:hidden}
+.courier>h3{font-size:16px;padding:10px 14px;background:var(--soft);display:flex;align-items:center;gap:8px}
+.logo{display:inline-grid;place-items:center;min-width:44px;height:24px;border-radius:6px;font-size:12px;font-weight:800;color:#fff;padding:0 7px}
+.logo.jnt{background:#D6001C}.logo.jne{background:#1B4E9B}.logo.bsi{background:#0F8F7C}.logo.bni{background:#E86A10}.logo.bri{background:#0B5CAB}.logo.qris{background:#222}
+.f label.opt,.opt{display:flex;gap:12px;align-items:center;padding:12px 14px;border-top:1px solid var(--line);cursor:pointer;margin:0;font-weight:400}
+.opt:first-of-type{border-top:0}
+.opt input{width:20px;height:20px;accent-color:var(--brand);flex:none}
+.opt .nm{font-weight:600}.opt .et{font-size:13.5px;color:var(--mute)}
+.opt .pr{margin-left:auto;font-weight:700;white-space:nowrap;text-align:right}
+.opt .pr small{display:block;font-weight:600;font-size:12.5px;color:var(--brand)}
+.opt.sel{background:#F0F8F3}
+.slots{display:flex;gap:8px;flex-wrap:wrap}
+.slots label{border:1px solid var(--line);border-radius:12px;padding:9px 14px;cursor:pointer;margin:0;font-weight:600;display:flex;gap:8px;align-items:center}
+.slots label.sel{border-color:var(--brand);background:#F0F8F3}
+.slots input{accent-color:var(--brand)}
+.loc{background:var(--soft);border-radius:14px;padding:14px;margin-bottom:14px}
+.sum h3{font-size:17px;margin-bottom:10px}
+.sum dl{margin:0;display:grid;grid-template-columns:1fr auto;gap:6px 12px;font-size:15px}
+.sum dt{color:var(--mute)}.sum dd{margin:0;text-align:right;font-weight:600}
+.sum .tot{border-top:1px dashed var(--line);margin-top:6px;padding-top:8px;font-size:18px}
+.sum .tot dt{color:var(--ink);font-weight:700}
+.sum .dsc{color:var(--brand)}
+.sum .note{font-size:13px;color:var(--mute);margin:10px 0 0}
+.rv{display:grid;gap:10px;margin:0}
+.rv div{display:grid;grid-template-columns:120px 1fr;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.rv dt{color:var(--mute)}.rv dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.no{display:inline-block;font-size:24px;font-weight:700;letter-spacing:1px;background:var(--soft);padding:4px 16px;border-radius:12px}
+.pin{max-width:360px;margin:30px auto;text-align:center}
+.pin input{text-align:center;letter-spacing:6px;font-size:20px;margin:12px 0}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
+@media(min-width:700px){.stats{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:980px){.stats{grid-template-columns:repeat(6,1fr)}}
+.st{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.st b{display:block;font-size:24px;line-height:1.2}.st span{font-size:13px;color:var(--mute)}
+.tool{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.tool input[type=search]{flex:1;min-width:180px;padding:9px 12px;border:1px solid #B9CEBF;border-radius:12px;min-height:42px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer;font-size:14px;font-weight:600;color:var(--mute)}
+.chips button[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:#fff}
+.ol{display:grid;gap:10px}
+@media(min-width:760px){.ol{grid-template-columns:1fr 1fr}}
+.oc{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;cursor:pointer;text-align:left;width:100%}
+.oc:hover{border-color:var(--brand)}
+.oc .h{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.oc .on{font-weight:700;color:var(--brand)}
+.oc .nm{font-weight:600;font-size:17px;margin:2px 0}
+.oc .m{color:var(--mute);font-size:14px}
+.oc .b{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.bd{display:inline-block;font-size:12.5px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--soft);color:var(--brand)}
+.bd.Menunggubayar{background:#FFF1D6;color:var(--amber)}.bd.Menungguverifikasi{background:#FDE8E3;color:var(--red)}.bd.Dibayar{background:#E1F1E6;color:#1F7A3A}
+.bd.Dikemas{background:#E6EEFB;color:var(--blue)}.bd.Dikirim,.bd.Siapdiambil{background:#E1F1F3;color:#1B7A86}.bd.Selesai{background:#DDF1E2;color:#1F7A3A}.bd.Kedaluwarsa{background:#EEE;color:#777}
+.ov{position:fixed;inset:0;background:rgba(20,40,30,.5);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+@media(min-width:700px){.ov{align-items:center}}
+.md{background:#fff;width:100%;max-width:620px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:20px}
+@media(min-width:700px){.md{border-radius:20px}}
+.md .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.md .x{border:0;background:var(--soft);width:36px;height:36px;border-radius:50%;font-size:20px;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#1F3329;color:#fff;padding:10px 18px;border-radius:12px;z-index:60;font-weight:600;max-width:90vw;text-align:center}
+.foot{max-width:980px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-size:13.5px}
+.foot details{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+.foot summary{cursor:pointer;font-weight:600;color:var(--ink)}
+.foot ul{margin:8px 0 0;padding-left:20px}
+.va{background:var(--soft);border-radius:16px;padding:16px;margin:12px 0}
+.va .k{font-size:13.5px;color:var(--mute)}
+.va .v{font-weight:700;overflow-wrap:anywhere}
+.va .big{font-size:clamp(24px,6vw,30px);font-variant-numeric:tabular-nums}
+.va .r{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.vab{display:grid;gap:8px;margin:10px 0}
+.vab div{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;flex-wrap:wrap}
+.vab .n{font-weight:700;font-size:18px;font-variant-numeric:tabular-nums;flex:1;min-width:150px}
+.qr{display:grid;place-items:center;gap:6px;text-align:center;border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+.warn{background:#FDE8E3;color:#8A2616;border-radius:12px;padding:10px 14px;margin:10px 0;font-size:14.5px}
+.info{background:#E8F3EC;border-radius:12px;padding:10px 14px;margin:10px 0;font-size:14.5px}
+.proof{max-width:100%;max-height:300px;border-radius:12px;border:1px solid var(--line);display:block;margin:8px 0}
+.tl{list-style:none;margin:12px 0;padding:0}
+.tl li{display:flex;gap:12px;align-items:flex-start;padding:7px 0;color:var(--mute)}
+.tl li::before{content:'';width:18px;height:18px;border-radius:50%;border:2px solid var(--line);background:#fff;flex:none;margin-top:3px}
+.tl li.d{color:var(--ink)}.tl li.d::before{background:var(--brand);border-color:var(--brand)}
+.tl li.c{color:var(--ink);font-weight:700}.tl li.c::before{border-color:var(--brand)}
+.tl small{display:block;font-weight:400;color:var(--mute)}
+.wl{display:grid;gap:10px}
+.wm{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.wm .t{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13.5px;color:var(--mute);margin-bottom:6px}
+.wm pre{margin:0;white-space:pre-wrap;font:inherit;background:#DCF8C6;border-radius:12px;padding:10px 12px;font-size:14.5px}
+.sim{border:2px dashed #E3B341;background:#FFFBEA;border-radius:14px;padding:12px 14px;margin:4px 0 0;font-size:14px}
+.rl{border:1px solid var(--line);background:#fff;border-radius:14px;padding:14px;margin-top:12px}
+[hidden]{display:none!important}
+</style>
+
+<div class="top"><div class="in">
+  <div class="brand"><svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#2E6A47"/><path d="M20 6l3.5 8.5L32 11l-3.5 8.5L37 23l-8.5 3.5L32 35l-8.5-3.5L20 40l-3.5-8.5L8 35l3.5-8.5L3 23l8.5-3.5L8 11l8.5 3.5z" fill="#fff" transform="scale(.8) translate(5 0)"/></svg><a href="#home" class="bl" style="display:contents;color:inherit;text-decoration:none"><div id="bname">Infaq Kalender<small>Pesantren Persis Tarogong</small></div></a></div>
+  <div class="tabs" role="tablist"><button role="tab" id="tF" aria-selected="false">Pemesanan</button><button role="tab" id="tI" aria-selected="false">Konfirmasi Infaq</button><button role="tab" id="tC" aria-selected="false">Cek</button><button role="tab" id="tA" aria-selected="false">Admin<span class="cnt" id="tAc" hidden></span></button></div>
+</div></div>
+<div id="hd"></div>
+<div class="proto"><b>Prototipe.</b> Tarif ongkir dan gambar QRIS adalah contoh. Data tersimpan di browser ini saja.</div>
+<main id="app"></main>
+<div class="foot"><details><summary>Catatan untuk versi sebenarnya</summary><ul>
+<li>Pesanan masuk ke database di server (dengan salinan ke Google Sheets untuk follow up), sehingga admin bisa membukanya dari mana saja.</li>
+<li>Ongkir asli diambil dari layanan tarif (misalnya RajaOngkir atau Binderbyte) berdasarkan kota tujuan, kecamatan, dan berat.</li>
+<li>Pembacaan bukti pembayaran berjalan di server (OCR atau AI pembaca gambar), dan idealnya dicocokkan juga dengan mutasi rekening sebelum pesanan dikirim.</li>
+<li>Pengaturan (infaq minimal, diskon ongkir, jadwal pengambilan, nomor admin, nomor VA, gambar QRIS) ada di bagian CONFIG pada kode.</li>
+<li>Kode admin prototipe: <b>2027</b>. Versi sebenarnya memakai login sendiri.</li>
+</ul></details></div>
+
+<script>
+/* ===== CONFIG (contoh, silakan sesuaikan) ===== */
+const CFG={infaqMin:50000,kgPerEks:0.25,maxQty:100,
+ diskonOngkir:7000, /* subsidi ongkir maksimal per kalender */
+ wa:'6281312696961',waShow:'0813-1269-6961',adminWA:'6281312696961',pin:'2027',
+ key:'kal27-orders-v4',outKey:'kal27-wa-v1',waNotif:false,holder:'ZIS Persis Tarogong',expH:48,
+ pick:{lokasi:'Kantor Pesantren Persis Tarogong',alamat:'Jl. Pasantren No. 1, Pataruman, Tarogong Kidul, Garut 44151',hari:[1,2,3,4,5,6],slots:['08.00–10.00','10.00–12.00','13.00–15.00'],lead:1,span:14}};
+const VAS=[{id:'bsi',name:'BSI',full:'Bank Syariah Indonesia',no:'9001 2345 6789'},{id:'bni',name:'BNI',full:'Bank Negara Indonesia',no:'8808 1234 5678'},{id:'bri',name:'BRI',full:'Bank Rakyat Indonesia',no:'77777 1234 5678'}];
+const PROV=[["Jawa Barat",1],["Aceh",4],["Sumatera Utara",3],["Sumatera Barat",3],["Riau",3],["Kepulauan Riau",3],["Jambi",3],["Sumatera Selatan",3],["Bangka Belitung",3],["Bengkulu",3],["Lampung",3],["DKI Jakarta",2],["Banten",2],["Jawa Tengah",2],["DI Yogyakarta",2],["Jawa Timur",3],["Bali",3],["Nusa Tenggara Barat",4],["Nusa Tenggara Timur",4],["Kalimantan Barat",4],["Kalimantan Tengah",4],["Kalimantan Selatan",4],["Kalimantan Timur",4],["Kalimantan Utara",4],["Sulawesi Utara",4],["Gorontalo",4],["Sulawesi Tengah",4],["Sulawesi Barat",4],["Sulawesi Selatan",4],["Sulawesi Tenggara",4],["Maluku",5],["Maluku Utara",5],["Papua",5],["Papua Barat",5],["Papua Selatan",5],["Papua Tengah",5],["Papua Pegunungan",5],["Papua Barat Daya",5]];
+const KOTA_JB=['Kab. Bandung','Kab. Bandung Barat','Kab. Bekasi','Kab. Bogor','Kab. Ciamis','Kab. Cianjur','Kab. Cirebon','Kab. Garut','Kab. Indramayu','Kab. Karawang','Kab. Kuningan','Kab. Majalengka','Kab. Pangandaran','Kab. Purwakarta','Kab. Subang','Kab. Sukabumi','Kab. Sumedang','Kab. Tasikmalaya','Kota Bandung','Kota Banjar','Kota Bekasi','Kota Bogor','Kota Cimahi','Kota Cirebon','Kota Depok','Kota Sukabumi','Kota Tasikmalaya'];
+const KEC_GARUT=['Banjarwangi','Banyuresmi','Bayongbong','Blubur Limbangan','Bungbulang','Caringin','Cibalong','Cibatu','Cibiuk','Cigedug','Cihurip','Cikajang','Cikelet','Cilawu','Cisewu','Cisompet','Cisurupan','Garut Kota','Kadungora','Karangpawitan','Karangtengah','Kersamanah','Leles','Leuwigoong','Malangbong','Mekarmukti','Pakenjeng','Pamulihan','Pameungpeuk','Pangatikan','Pasirwangi','Samarang','Selaawi','Singajaya','Sucinaraja','Sukaresmi','Sukawening','Talegong','Tarogong Kaler','Tarogong Kidul','Wanaraja'];
+const Z1=[0,9000,11000,20000,35000,80000];
+const COUR=[
+ {id:'jnt',name:'J&T Express',cls:'jnt',lg:'J&T',svc:[
+  {id:'ez',name:'J&T EZ (reguler)',f:.93,days:[[1,2],[2,3],[3,5],[4,7],[6,10]]},
+  {id:'eco',name:'J&T Economy',f:.8,days:[[3,4],[4,5],[5,7],[6,9],[9,14]]}]},
+ {id:'jne',name:'JNE',cls:'jne',lg:'JNE',svc:[
+  {id:'reg',name:'JNE REG (reguler)',f:1,days:[[1,2],[2,3],[3,5],[4,7],[7,12]]},
+  {id:'oke',name:'JNE OKE (ekonomis)',f:.85,days:[[3,4],[4,5],[5,7],[6,9],[9,14]]},
+  {id:'yes',name:'JNE YES (besok sampai)',f:2,days:[[1,1],[1,1],[2,2]],max:3}]}];
+const rp=n=>'Rp '+Math.round(n).toLocaleString('id-ID');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=(s,r=document)=>r.querySelector(s);
+const slug=s=>s.replace(/ /g,'');
+const waNum=v=>String(v).replace(/\D/g,'').replace(/^0/,'62');
+const fmtDay=iso=>new Date(iso+'T00:00:00').toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'short',year:'numeric'});
+const fmtT=ts=>new Date(ts).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+/* ===== storage ===== */
+let MEM=null,MEMO=null,MEMI=null;
+function save(o){MEM=o;try{localStorage.setItem(CFG.key,JSON.stringify(o))}catch(e){}}
+function saveOut(){MEMO=OUT;try{localStorage.setItem(CFG.outKey,JSON.stringify(OUT))}catch(e){}}
+function load(){let a=null;try{const t=localStorage.getItem(CFG.key);if(t)a=JSON.parse(t)}catch(e){}a=a||MEM||seed();let ch=0;a.forEach(o=>{if(o.status==='Menunggu bayar'&&o.exp<Date.now()){o.status='Kedaluwarsa';ch=1}});if(ch)save(a);return a}
+function loadOut(){try{const t=localStorage.getItem(CFG.outKey);if(t)return JSON.parse(t)}catch(e){}return MEMO||[]}
+/* ===== tarif & biaya ===== */
+function quote(cid,sid,zone,kg){const c=COUR.find(x=>x.id===cid),s=c.svc.find(x=>x.id===sid);
+ if(s.max&&zone>s.max)return null;const first=Z1[zone]*s.f,next=Z1[zone]*s.f*.8;const d=s.days[zone-1]||s.days[s.days.length-1];
+ return{price:Math.round((first+(kg-1)*next)/500)*500,etd:d[0]===d[1]?d[0]+' hari':d[0]+'–'+d[1]+' hari'}}
+const ceil1000=n=>Math.ceil(n/1000)*1000;
+function newKode(){const u=new Set(ORD.filter(o=>o.status==='Menunggu bayar'||o.status==='Menunggu verifikasi').map(o=>o.kode));let k;do{k=101+Math.floor(Math.random()*899)}while(u.has(k));return k}
+const diskonOf=(ong,q)=>Math.min(ong,CFG.diskonOngkir*q);
+const SVG_BUKTI='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="360" height="220"><rect width="360" height="220" fill="#f4f7f5"/><text x="180" y="95" text-anchor="middle" font-family="sans-serif" font-size="18" fill="#2E6A47">BUKTI TRANSFER (CONTOH)</text><text x="180" y="125" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#555">Berhasil · nominal sesuai tagihan</text></svg>');
+function seed(){
+ const mk=(i,n,wa,metode,prov,kota,kec,q,c,sv,st,via,resi,d,pdate,pslot)=>{const kg=Math.max(1,Math.ceil(q*CFG.kgPerEks));let ong=0,etd='';
+  if(metode==='kirim'){const z=PROV.find(p=>p[0]===prov)[1];const o=quote(c,sv,z,kg);ong=o.price;etd=o.etd}
+  const inf=CFG.infaqMin*q,dis=diskonOf(ong,q),paid=!['Menunggu bayar','Menunggu verifikasi','Kedaluwarsa'].includes(st),ts=Date.now()-d*864e5,kode=101+(i*137)%899;
+  return{no:'KAL27-'+String(i).padStart(4,'0'),ts,nama:n,wa,email:'',sebagai:'Wali santri',metode,penerima:n,hp:wa,prov:prov||'',kota:kota||'',kec:kec||'',alamat:metode==='kirim'?'Contoh alamat lengkap no. '+i:'',pos:metode==='kirim'?'4'+String(1000+i*37):'',catatan:'',qty:q,kg,kurir:metode==='kirim'?c:'',layanan:metode==='kirim'?sv:'',etd,pdate:pdate||'',pslot:pslot||'',ongkir:ong,diskon:dis,infaq:inf,base:inf+ong-dis,kode,total:ceil1000(inf+ong-dis)+kode,exp:ts+CFG.expH*36e5,via:via||'',bukti:via?SVG_BUKTI:'',buktiAt:via?ts+36e5:0,tolak:'',auto:null,hash:'',paidAt:paid?ts+72e5:0,status:st,bayar:paid?'Lunas':'Belum',resi,note:''}};
+ const iso=n=>{const t=new Date();t.setDate(t.getDate()+n);return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')};
+ const a=[mk(1,'Ahmad Fauzi (contoh)','081200000001','kirim','Jawa Barat','Garut','Tarogong Kidul',3,'jne','reg','Selesai','QRIS','JNE0001',9),
+  mk(2,'Siti Rahmah (contoh)','081200000002','kirim','DKI Jakarta','Jakarta Timur','Duren Sawit',2,'jnt','ez','Dikirim','VA BNI','JT0002',4),
+  mk(3,'Yayasan Al-Hikmah (contoh)','081200000003','kirim','Jawa Timur','Surabaya','Gubeng',20,'jne','oke','Dikemas','VA BRI','',2),
+  mk(4,'Hendra Saputra (contoh)','081200000004','kirim','Sulawesi Selatan','Makassar','Panakkukang',1,'jnt','ez','Dibayar','QRIS','',0.3),
+  mk(5,'Nurhayati (contoh)','081200000005','kirim','Kalimantan Timur','Balikpapan','Balikpapan Kota',5,'jne','reg','Menunggu verifikasi','VA BSI','',0.1),
+  mk(6,'Ustadz Rahmat (contoh)','081200000006','ambil','','','',4,'','','Siap diambil','QRIS','',1,iso(2),'10.00–12.00'),
+  mk(7,'Ibu Aisyah (contoh)','081200000007','ambil','','','',2,'','','Menunggu bayar','','',0.05,iso(3),'08.00–10.00')];
+ save(a);return a}
+/* ===== state ===== */
+const MODE=document.documentElement.dataset.mode||'public';
+const S={ono:'',receipt:'',pstep:'bayar',tab:MODE==='admin'?'admin':'home',iname:'',ibukti:'',idone:'',step:1,filter:'Semua',q:'',admin:false,sub:'pesanan',cek:'',ptab:'qris',bukti:'',
+ d:{agree:false,nama:'',wa:'',email:'',sebagai:'Umum / Jama’ah',metode:'kirim',same:true,penerima:'',hp:'',prov:'Jawa Barat',kota:'',kec:'',alamat:'',pos:'',catatan:'',qty:1,kurir:'',layanan:'',pdate:'',pslot:'',infaqMode:'min',infaqVal:''}};
+function loadInf(){try{const t=localStorage.getItem('kal27-infaq-v1');if(t)return JSON.parse(t)}catch(e){}return MEMI||[{id:'INF-0002',ts:Date.now()-36e5*20,nama:'Hamba Allah',bukti:SVG_BUKTI,dicatat:false},{id:'INF-0001',ts:Date.now()-36e5*70,nama:'Ahmad Fauzi',bukti:SVG_BUKTI,dicatat:true}]}
+function saveInf(){MEMI=INF;try{localStorage.setItem('kal27-infaq-v1',JSON.stringify(INF))}catch(e){}}
+let ORD=load(),OUT=loadOut(),INF=loadInf();
+const zone=()=>{const p=PROV.find(x=>x[0]===S.d.prov);return p?p[1]:0};
+const kg=()=>Math.max(1,Math.ceil(S.d.qty*CFG.kgPerEks));
+const cur=()=>{const d=S.d;if(d.metode!=='kirim'||!d.kurir||!zone())return null;return quote(d.kurir,d.layanan,zone(),kg())};
+const infaq=()=>S.d.infaqMode==='min'?CFG.infaqMin*S.d.qty:(parseInt(S.d.infaqVal)||0);
+const ongB=()=>{const c=cur();return c?c.price:0};
+const disc=()=>diskonOf(ongB(),S.d.qty);
+const total=()=>infaq()+ongB()-disc();
+const waOK=v=>/^(\+?62|0)8\d{8,12}$/.test(v.replace(/[\s-]/g,''));
+function svcName(o){const c=COUR.find(x=>x.id===o.kurir),s=c&&c.svc.find(x=>x.id===o.layanan);return s?s.name:'-'}
+const recv=o=>o.metode==='ambil'?'Ambil di pesantren, '+fmtDay(o.pdate)+' pukul '+o.pslot:'Kirim '+svcName(o)+' ke '+o.kota+', '+o.prov;
+/* ===== notifikasi WhatsApp (simulasi) ===== */
+const BASE=()=>location.href.split('#')[0]+'#cek';
+const TPL={
+ baru_admin:o=>`*Pesanan baru ${o.no}*\n${o.nama} (${o.wa})\n${o.qty} kalender · ${recv(o)}\nTotal ${rp(o.total)}\nStatus: menunggu pembayaran.`,
+ baru_pemesan:o=>`Assalamu'alaikum ${o.nama}, terima kasih sudah memesan Kalender 2027 Persis Tarogong.\n\nNo. pesanan: ${o.no}\n${o.qty} kalender · ${recv(o)}\nTotal bayar: ${rp(o.total)}\n\nSilakan bayar lewat QRIS atau transfer VA, lalu unggah bukti di ${BASE()} (nomor pesanan + 4 digit akhir WhatsApp). Batas pembayaran ${fmtT(o.exp)}.`,
+ bukti_admin:o=>`*Bukti pembayaran masuk*\nPesanan ${o.no} a.n. ${o.nama}\nNominal ${rp(o.total)} via ${o.via}.\nMohon diverifikasi di halaman admin.`,
+ lunas:o=>`Alhamdulillah, pembayaran pesanan ${o.no} sudah kami terima dan terkonfirmasi.\n${o.metode==='ambil'?'Kalender akan kami siapkan. Kami kabari lagi saat siap diambil.':'Pesanan siap diproses untuk dikirim lewat '+svcName(o)+'. Nomor resi kami kabarkan setelah dikirim.'}`,
+ tolak:o=>`Mohon maaf, bukti pembayaran pesanan ${o.no} belum bisa kami verifikasi.\nAlasan: ${o.tolak}.\nSilakan unggah ulang bukti di ${BASE()}.`,
+ kirim:o=>`Kalender pesanan ${o.no} sudah dikirim lewat ${svcName(o)}.\nNo. resi: ${o.resi}\nEstimasi tiba ${o.etd}.\nJazakumullah khairan.`,
+ ambil:o=>`Kalender pesanan ${o.no} siap diambil di ${CFG.pick.lokasi}, ${CFG.pick.alamat}.\nJadwal: ${fmtDay(o.pdate)}, pukul ${o.pslot}.\nMohon bawa nomor pesanan ini.`};
+const EVL={baru_admin:'Pesanan baru',baru_pemesan:'Pesanan dibuat',bukti_admin:'Bukti masuk',lunas:'Pembayaran terkonfirmasi',tolak:'Bukti ditolak',kirim:'Pesanan dikirim',ambil:'Siap diambil'};
+function notify(ev,o){if(!CFG.waNotif)return;const admin=ev.endsWith('_admin');OUT.unshift({id:Date.now()+Math.random(),ts:Date.now(),role:admin?'Admin':'Pemesan',to:admin?CFG.adminWA:waNum(o.wa),ev,no:o.no,text:TPL[ev](o)});saveOut()}
+/* ===== tanggal pengambilan ===== */
+function pdates(){const a=[],t=new Date();t.setHours(0,0,0,0);for(let i=CFG.pick.lead,n=0;a.length<CFG.pick.span&&n<60;i++,n++){const d=new Date(t);d.setDate(t.getDate()+i);if(CFG.pick.hari.includes(d.getDay()))a.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'))}return a}
+/* ===== form ===== */
+const STEPS=['Ketentuan','Pemesan','Penerimaan','Pesanan','Tinjau','Pembayaran','Bukti'];
+function stepper(){const n=S.step;return `<ol class="stp" aria-label="Alur pemesanan">${STEPS.map((t,i)=>{const c=i+1<n?'done':i+1===n?'cur':'';return `<li class="${c}"><b>${c==='done'?'✓':i+1}</b><span>${t}</span></li>`}).join('')}</ol><div class="stl">${n>7?'Selesai':'Langkah '+n+' dari 7 · '+STEPS[n-1]}</div>`}
+function fld(k,l,o={}){const d=S.d,t=o.type||'text',dis=o.dis?' disabled':'';
+ const inp=t==='area'?`<textarea data-k="${k}" placeholder="${esc(o.ph||'')}"${dis}>${esc(d[k])}</textarea>`:`<input type="${t}" data-k="${k}" value="${esc(d[k])}" placeholder="${esc(o.ph||'')}"${o.inm?` inputmode="${o.inm}"`:''}${o.list?` list="${o.list}"`:''}${dis}>`;
+ return `<div class="f" data-f="${k}"><label>${l}${o.req?' <span class="req">*</span>':''}</label>${inp}${o.hint?`<div class="hint">${o.hint}</div>`:''}<div class="err"></div></div>`}
+function label(){const c=COUR.find(x=>x.id===S.d.kurir);const s=c&&c.svc.find(x=>x.id===S.d.layanan);return s?s.name:''}
+function sumHTML(){const d=S.d,c=cur(),kirim=d.metode==='kirim';
+ return `<div class="card sum"><h3>Ringkasan</h3><dl>
+ <dt>Kalender 2027</dt><dd>${d.qty} eksemplar</dd>
+ <dt>Infaq</dt><dd>${rp(infaq())}</dd>
+ ${kirim?`<dt>Ongkir${c?' ('+esc(label())+')':''}</dt><dd>${c?rp(c.price):'Pilih kurir'}</dd>${c&&disc()?`<dt class="dsc">Diskon ongkir</dt><dd class="dsc">−${rp(disc())}</dd>`:''}`:`<dt>Ambil di pesantren</dt><dd>Gratis</dd>`}
+ <dt class="tot">Total bayar</dt><dd class="tot">${kirim&&!c?'–':rp(total())}</dd></dl>
+ <p class="note">${kirim?`Diskon ongkir sampai ${rp(CFG.diskonOngkir)} per kalender. Jika ongkir lebih besar, selisihnya dibayar pemesan.`:'Tanpa ongkos kirim.'}<br>Nominal akhir dibulatkan ke atas ke Rp 1.000 dan ditambah kode unik 3 digit agar pembayaran bisa dicocokkan. Selisihnya masuk infaq.</p></div>`}
+function s1(){return `<div class="card sec"><h2>Ketentuan Pemesanan</h2>
+ <p>Kalender ini tidak secara khusus diperjualbelikan, namun sebagai sarana infaq dan shodaqoh bagi kaum muslimin untuk turut membantu Pesantren memberdayakan ummat melalui pendidikan.</p>
+ <ol class="rules"><li>Infaq minimal <b>${rp(CFG.infaqMin)}</b> per eksemplar.</li>
+ <li>Ongkos kirim ditanggung Pesantren sebesar <b>${rp(CFG.diskonOngkir)}</b>, selebihnya ditanggung pemesan.</li>
+ <li>Pembayaran infaq dilakukan melalui <b>QRIS ZIS Persis Tarogong</b>, lalu unggah bukti transfer. Nominal transfer memakai <b>kode unik 3 digit</b> di belakang agar pembayaran bisa dicocokkan otomatis. Pesanan diproses setelah pembayaran terverifikasi.</li>
+ <li>Pengiriman menggunakan jasa kurir <b>J&amp;T</b> ke seluruh Indonesia. Bisa juga kalender diambil langsung di kantor pesantren (tanpa ongkir).</li>
+ <li>Lengkapi semua data yang bertanda <span style="color:var(--red)">*</span>.</li>
+ <li>Status pesanan bisa dilihat di menu <a href="#cek" style="color:var(--brand);font-weight:700">Cek</a>. Pertanyaan: WhatsApp <b>${CFG.waShow}</b>.</li></ol>
+ <p style="color:var(--mute);margin-top:4px">@persistarogong</p>
+ <div class="f" data-f="agree"><label class="chk"><input type="checkbox" data-k="agree" ${S.d.agree?'checked':''}><span>Saya sudah membaca dan menyetujui ketentuan di atas.</span></label><div class="err"></div></div>
+ <div class="nav"><span></span><button class="btn" data-go="2">Lanjut</button></div></div>`}
+function s2(){return `<div class="card sec"><h2>Data pemesan</h2><p class="sub">Nomor WhatsApp dipakai admin untuk menghubungi Anda bila perlu.</p>
+ ${fld('nama','Nama lengkap',{req:1,ph:'Nama pemesan'})}
+ <div class="row2">${fld('wa','Nomor WhatsApp',{req:1,type:'tel',inm:'tel',ph:'08xxxxxxxxxx'})}${fld('email','Email',{type:'email',ph:'Boleh dikosongkan'})}</div>
+ <div class="f"><label>Pemesan sebagai</label><select data-k="sebagai">${['Umum / Jama’ah','Wali santri','Alumni','Lembaga / instansi','Lainnya'].map(o=>`<option${S.d.sebagai===o?' selected':''}>${o}</option>`).join('')}</select></div>
+ <div class="nav"><button class="btn ghost" data-go="1">Kembali</button><button class="btn" data-go="3">Lanjut</button></div></div>`}
+function s3(){const d=S.d,k=d.metode==='kirim';
+ return `<div class="card sec"><h2>Penerimaan kalender</h2><p class="sub">Pilih dikirim ke alamat Anda atau diambil langsung.</p>
+ <div class="choice" style="margin-bottom:16px"><label class="${k?'sel':''}"><input type="radio" name="mt" data-metode="kirim" ${k?'checked':''}><span>Dikirim lewat kurir<small>Kurir J&amp;T, ke seluruh Indonesia</small></span></label>
+ <label class="${k?'':'sel'}"><input type="radio" name="mt" data-metode="ambil" ${k?'':'checked'}><span>Ambil di pesantren<small>Tanpa ongkir, pilih jadwal di langkah berikutnya</small></span></label></div>
+ ${k?'':`<div class="loc"><b>${CFG.pick.lokasi}</b><br>${CFG.pick.alamat}</div>`}
+ <div class="f"><label class="chk"><input type="checkbox" data-k="same" ${d.same?'checked':''}><span>${k?'Penerima':'Pengambil'} sama dengan pemesan</span></label></div>
+ <div class="row2">${fld('penerima',k?'Nama penerima':'Nama pengambil',{req:1,dis:d.same,ph:d.same?d.nama:'Nama lengkap'})}${fld('hp',k?'Nomor HP penerima':'Nomor HP pengambil',{req:1,type:'tel',inm:'tel',dis:d.same,ph:d.same?d.wa:'08xxxxxxxxxx'})}</div>
+ ${k?`<div class="f" data-f="prov"><label>Provinsi <span class="req">*</span></label><select data-k="prov">${PROV.map(p=>`<option${d.prov===p[0]?' selected':''}>${p[0]}</option>`).join('')}</select><div class="err"></div></div>
+ <div class="row2">${fld('kota','Kota / Kabupaten',{req:1,ph:'Contoh: Kab. Garut',list:d.prov==='Jawa Barat'?'dlKota':''})}${fld('kec','Kecamatan',{req:1,ph:'Contoh: Tarogong Kidul',list:/garut/i.test(d.kota)?'dlKec':''})}<datalist id="dlKota">${KOTA_JB.map(x=>`<option value="${x}">`).join('')}</datalist><datalist id="dlKec">${KEC_GARUT.map(x=>`<option value="${x}">`).join('')}</datalist></div>
+ ${fld('alamat','Alamat lengkap',{req:1,type:'area',ph:'Jalan, nomor, RT/RW, kelurahan/desa, patokan'})}
+ <div class="row2">${fld('pos','Kode pos',{req:1,inm:'numeric',ph:'5 angka'})}</div>`:''}
+ ${fld('catatan',k?'Catatan untuk kurir / admin':'Catatan untuk admin',{type:'area',ph:'Opsional'})}
+ <div class="nav"><button class="btn ghost" data-go="2">Kembali</button><button class="btn" data-go="4">Lanjut</button></div></div>`}
+function optsHTML(){const z=zone(),w=kg(),n=S.d.qty;
+ return COUR.filter(c=>c.id==='jnt').map(c=>`<div class="courier"><h3><span class="logo ${c.cls}">${c.lg}</span>${c.name}</h3>${c.svc.map(s=>{const q=quote(c.id,s.id,z,w);
+  if(!q)return `<div class="opt" style="opacity:.5;cursor:default"><div><div class="nm">${s.name}</div><div class="et">Belum tersedia untuk tujuan ini</div></div></div>`;
+  const on=S.d.kurir===c.id&&S.d.layanan===s.id,after=q.price-diskonOf(q.price,n);
+  return `<label class="opt${on?' sel':''}"><input type="radio" name="svc" data-svc="${c.id}|${s.id}" ${on?'checked':''}><div><div class="nm">${s.name}</div><div class="et">Estimasi ${q.etd}</div></div><div class="pr num">${rp(q.price)}<small>${after?'Bayar ongkir '+rp(after):'Gratis ongkir'}</small></div></label>`}).join('')}</div>`).join('')}
+function pickHTML(){const d=S.d,ds=pdates();return `<div class="f" data-f="pdate"><label>Tanggal pengambilan <span class="req">*</span></label><select data-k="pdate"><option value="">Pilih tanggal</option>${ds.map(x=>`<option value="${x}"${d.pdate===x?' selected':''}>${fmtDay(x)}</option>`).join('')}</select><div class="err"></div></div>
+ <div class="f" data-f="pslot"><div class="lb">Jam pengambilan <span class="req">*</span></div><div class="slots">${CFG.pick.slots.map(s=>`<label class="${d.pslot===s?'sel':''}"><input type="radio" name="sl" data-slot="${s}" ${d.pslot===s?'checked':''}>${s}</label>`).join('')}</div><div class="err"></div>
+ <div class="hint">Kalender bisa diambil setelah pembayaran terkonfirmasi. Status siap diambil bisa dilihat di menu Cek.</div></div>`}
+function s4(){const d=S.d,k=d.metode==='kirim';return `<div class="lay two"><div class="card sec"><h2>Pesanan</h2><p class="sub">${k?'Tujuan: '+esc(d.kota)+', '+esc(d.prov)+'.':'Diambil di '+CFG.pick.lokasi+'.'}</p>
+ <div class="f"><div class="lb">Jumlah kalender <span class="req">*</span></div><div class="qty"><button type="button" data-q="-1" aria-label="Kurangi">−</button><input type="number" min="1" max="${CFG.maxQty}" data-k="qty" value="${d.qty}" inputmode="numeric"><button type="button" data-q="1" aria-label="Tambah">+</button></div><div class="hint">Berat 1 kalender sekitar 250 gram, jadi 4 kalender kira-kira 1 kg. Ongkir dihitung per kilogram (dibulatkan ke atas, minimal 1 kg). Berat pesanan Anda: <b><span id="kgn">${kg()}</span> kg</b>.</div></div>
+ ${k?`<div class="f" data-f="kurir"><div class="lb">Pilih kurir dan layanan <span class="req">*</span></div><div id="opts">${optsHTML()}</div><div class="err"></div></div>`:pickHTML()}
+ <div class="f"><div class="lb">Infaq (belum termasuk ongkir)</div>
+  <label class="chk" style="margin-bottom:8px"><input type="radio" name="inf" data-inf="min" ${d.infaqMode==='min'?'checked':''}><span>Infaq minimal ${rp(CFG.infaqMin)} × <span id="iq">${d.qty}</span></span></label>
+  <label class="chk"><input type="radio" name="inf" data-inf="lebih" ${d.infaqMode==='lebih'?'checked':''}><span>Infaq lebih dari minimal</span></label>
+  <div id="ivw" style="margin-top:8px" ${d.infaqMode==='lebih'?'':'hidden'}><div class="f" data-f="infaqVal" style="margin:0"><input type="number" data-k="infaqVal" value="${esc(d.infaqVal)}" inputmode="numeric" placeholder="Total infaq, rupiah"><div class="err"></div></div></div></div>
+ <div class="nav"><button class="btn ghost" data-go="3">Kembali</button><button class="btn" data-go="5">Lanjut</button></div></div>
+ <div id="sum">${sumHTML()}</div></div>`}
+function s5(){const d=S.d,c=cur(),k=d.metode==='kirim';const rn=d.same?d.nama:d.penerima,hp=d.same?d.wa:d.hp;
+ return `<div class="lay two"><div class="card sec"><h2>Tinjau pesanan</h2><p class="sub">Periksa kembali sebelum dikirim.</p><dl class="rv">
+ <div><dt>Pemesan</dt><dd>${esc(d.nama)} · ${esc(d.wa)}${d.email?'<br>'+esc(d.email):''}<br><span style="font-weight:400;color:var(--mute)">${esc(d.sebagai)}</span></dd></div>
+ <div><dt>${k?'Penerima':'Pengambil'}</dt><dd>${esc(rn)} · ${esc(hp)}</dd></div>
+ ${k?`<div><dt>Alamat</dt><dd>${esc(d.alamat)}<br>Kec. ${esc(d.kec)}, ${esc(d.kota)}, ${esc(d.prov)} ${esc(d.pos)}</dd></div>`:`<div><dt>Ambil di</dt><dd>${CFG.pick.lokasi}<br><span style="font-weight:400;color:var(--mute)">${CFG.pick.alamat}</span></dd></div><div><dt>Jadwal</dt><dd>${fmtDay(d.pdate)}<br>pukul ${esc(d.pslot)}</dd></div>`}
+ ${d.catatan?`<div><dt>Catatan</dt><dd>${esc(d.catatan)}</dd></div>`:''}
+ <div><dt>Pesanan</dt><dd>${d.qty} kalender 2027</dd></div>
+ ${k?`<div><dt>Pengiriman</dt><dd>${esc(label())}<br><span style="font-weight:400;color:var(--mute)">Estimasi ${c.etd}</span></dd></div>`:''}</dl>
+ <p class="info">Langkah berikutnya: membayar lewat QRIS ZIS Persis Tarogong, lalu mengunggah bukti transfer.</p>
+ <div class="nav"><button class="btn ghost" data-go="4">Kembali</button><button class="btn" id="submit">Buat pesanan</button></div></div>
+ <div id="sum">${sumHTML()}</div></div>`}
+/* ===== status pesanan & pembayaran ===== */
+function qrSVG(){const s=7,n=29;let r='',x=12345;const rnd=()=>(x=(x*1103515245+12345)&0x7fffffff)/0x7fffffff;
+ const fin=(a,b)=>{r+=`<rect x="${a*s}" y="${b*s}" width="${7*s}" height="${7*s}"/><rect x="${(a+1)*s}" y="${(b+1)*s}" width="${5*s}" height="${5*s}" fill="#fff"/><rect x="${(a+2)*s}" y="${(b+2)*s}" width="${3*s}" height="${3*s}"/>`};
+ for(let i=0;i<n;i++)for(let j=0;j<n;j++){const f=(i<8&&j<8)||(i>n-9&&j<8)||(i<8&&j>n-9);if(!f&&rnd()>.52)r+=`<rect x="${i*s}" y="${j*s}" width="${s}" height="${s}"/>`}
+ fin(0,0);fin(n-7,0);fin(0,n-7);return `<svg viewBox="0 0 ${n*s} ${n*s}" width="190" height="190" role="img" aria-label="QRIS contoh"><rect width="100%" height="100%" fill="#fff"/><g fill="#000">${r}</g></svg>`}
+function payStep1(o){return `<div class="stepnote"><b>Pembayaran lewat QRIS ZIS Persis Tarogong</b><br>Pesanan <b>${o.no}</b> sudah tersimpan, tetapi belum dianggap selesai sebelum Anda mengirim bukti transfer.</div>
+ <div class="va"><div class="k">Jumlah yang harus ditransfer</div><div class="r"><div class="v big">${rp(o.total)}</div><button class="btn ghost sm" data-copy="${o.total}">Salin</button></div><div class="k">Infaq ${rp(o.infaq)}${o.metode==='kirim'?` + ongkir ${rp(o.ongkir-o.diskon)} (setelah ditanggung Pesantren ${rp(o.diskon)})`:' · ambil di pesantren'}. Bayar sebelum ${fmtT(o.exp)}.</div><div class="info" style="margin:10px 0 0"><b>Transfer persis ${rp(o.total)}.</b> Tiga angka terakhir (<b>${o.kode}</b>) adalah kode unik pesanan Anda. Total sudah termasuk pembulatan dan kode unik (masuk infaq). Jangan dibulatkan agar pembayaran terbaca otomatis.</div></div>
+ <div class="qr">${qrSVG()}<div><span class="logo qris">QRIS</span> <b>${CFG.holder.toUpperCase()}</b></div><div style="color:var(--mute);font-size:13.5px">Bisa dibayar dari semua mobile banking dan e-wallet. Masukkan nominal <b>${rp(o.total)}</b>.<br>(Gambar contoh, diganti QRIS resmi pesantren.)</div></div>
+ <button class="btn" data-pstep="bukti" style="margin-top:14px;width:100%">Saya sudah transfer, lanjut kirim bukti</button>`}
+function payStep2(o){if(S.busy===o.no)return `<div class="info"><b>Memeriksa bukti pembayaran…</b></div>`;
+ return `<div class="stepnote"><b>Kirim bukti transfer</b><br>Jumlah transfer: <b>${rp(o.total)}</b> (kode unik ${o.kode}) lewat QRIS ZIS Persis Tarogong.</div>
+ <div class="f" data-f="bukti"><div class="lb">Unggah bukti transfer <span class="req">*</span></div><input type="file" id="bukti" accept="image/*"><div id="prev">${S.bukti?`<img class="proof" src="${S.bukti}" alt="Pratinjau bukti">`:''}</div><div class="hint">Foto atau screenshot bukti transfer. Pastikan nominal dan tanggal terbaca.</div><div class="err"></div></div>
+ <div class="sim"><b>Khusus prototipe.</b> Bukti dibaca oleh Claude jika tersedia di tampilan ini. Untuk menguji tanpa gambar asli, isi nominal yang seolah-olah terbaca (kosongkan untuk memakai pembacaan gambar).<input type="text" id="simnom" inputmode="numeric" placeholder="Contoh: ${o.total}" style="margin-top:8px;width:100%;padding:9px 12px;border:1px solid #E3B341;border-radius:10px;background:#fff"></div>
+ <div class="nav"><button class="btn ghost" data-pstep="bayar">Kembali ke QRIS</button><button class="btn" id="sendbukti" data-no="${o.no}">Kirim bukti transfer</button></div>`}
+function payPanel(o){return S.pstep==='bukti'?payStep2(o):payStep1(o)}
+function receiptPNG(o){const W=760,c=document.createElement('canvas'),L=[['Nomor pesanan',o.no],['Waktu',fmtT(o.ts)],['Pemesan',o.nama+' · '+o.wa],['Pemesan sebagai',o.sebagai],[o.metode==='kirim'?'Penerima':'Pengambil',o.penerima+' · '+o.hp],o.metode==='kirim'?['Tujuan',[o.alamat,o.kec,o.kota,o.prov,o.pos].filter(Boolean).join(', ')]:['Ambil di',CFG.pick.lokasi+', '+(o.pdate?fmtDay(o.pdate)+' pukul '+o.pslot:'-')],['Pesanan',o.qty+' kalender 2027'],['Infaq',rp(o.infaq)],o.metode==='kirim'?['Ongkir ('+svcName(o)+')',rp(o.ongkir)+' − ditanggung Pesantren '+rp(o.diskon)]:['Ongkir','Ambil di pesantren (gratis)'],['Total transfer',rp(o.total)+' (kode unik '+o.kode+')'],['Status',o.status]];
+ const wrap=(g,t,w)=>{const ws=String(t).split(' '),ln=[];let cur='';ws.forEach(x=>{const tt=cur?cur+' '+x:x;if(g.measureText(tt).width>w&&cur){ln.push(cur);cur=x}else cur=tt});ln.push(cur);return ln};
+ c.width=W;c.height=2000;let g=c.getContext('2d');g.font='600 20px "Source Sans 3",sans-serif';
+ let rows=L.map(r=>({k:r[0],v:wrap(g,r[1],W-300)})),h=170+rows.reduce((a,r)=>a+Math.max(1,r.v.length)*28+14,0)+40;
+ c.height=h;g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,h);g.fillStyle='#2E6A47';g.fillRect(0,0,W,96);
+ g.fillStyle='#fff';g.font='700 30px "Source Sans 3",sans-serif';g.fillText('Infaq Kalender 2027',32,45);g.font='400 19px "Source Sans 3",sans-serif';g.fillText('Pesantren Persis Tarogong · Data pemesanan',32,76);
+ let y=140;rows.forEach(r=>{g.fillStyle='#6B7B72';g.font='400 18px "Source Sans 3",sans-serif';g.fillText(r.k,32,y);g.fillStyle='#1B2B22';g.font='600 20px "Source Sans 3",sans-serif';r.v.forEach((t,i)=>g.fillText(t,250,y+i*28));y+=Math.max(1,r.v.length)*28+14;g.strokeStyle='#E3ECE6';g.beginPath();g.moveTo(32,y-14);g.lineTo(W-32,y-14);g.stroke()});
+ g.fillStyle='#6B7B72';g.font='400 16px "Source Sans 3",sans-serif';g.fillText('Simpan gambar ini. Cek status pesanan di menu Cek: nomor pesanan + 4 digit akhir WhatsApp.',32,h-52);g.fillText('Jazakumullahu khairan katsiran. WhatsApp admin 0813-1269-6961',32,h-26);
+ return c.toDataURL('image/png')}
+function doneView(o){const ok=o.auto&&o.auto.ok;
+ return `<div class="card ty"><div class="ar" aria-hidden="true">جزاكم الله خيرًا</div><h2>Jazakumullahu khairan katsiro</h2><p style="font-size:18px"><b>Terima kasih, ${esc(o.nama)}</b>, atas infaq dan pemesanan kalender Anda.</p>
+ <p>Pesanan <b>${o.no}</b> beserta bukti transfer sudah kami terima${ok?' dan nominalnya cocok':''}. Pesanan akan diproses oleh admin. Status bisa dilihat di menu <a href="#cek" style="color:var(--brand);font-weight:700">Cek</a> (nomor pesanan + 4 digit akhir WhatsApp).</p>
+ <p>Semoga Allah SWT menerima amal Anda, melipatgandakan balasannya, dan memberkahi harta serta keluarga Anda. Terima kasih telah turut bersama kami memberdayakan umat melalui pendidikan. Aamiin.</p>
+ <div style="margin-top:14px"><button class="btn" id="dlr" data-no="${o.no}">Simpan data pemesanan (gambar)</button></div>
+ ${S.receipt?`<div style="margin-top:14px"><img class="proof" src="${S.receipt}" alt="Data pemesanan" style="max-width:100%"><div class="hint" style="margin-top:6px">Tekan lama pada gambar (di HP) atau klik kanan (di komputer) untuk menyimpannya.</div></div>`:''}
+ <div style="margin-top:14px"><button class="btn ghost" id="again">Buat pesanan baru</button> <button class="btn ghost" data-nav="home">Ke beranda</button></div></div>`}
+function timeline(o){const k=o.metode==='kirim',st=o.status,paid=o.bayar==='Lunas';
+ const after=['Dikemas','Dikirim','Siap diambil','Selesai'],i=after.indexOf(st);
+ const items=[['Pesanan dibuat',fmtT(o.ts),true],
+  ['Pembayaran',paid?'Terkonfirmasi '+fmtT(o.paidAt):(st==='Menunggu verifikasi'?'Bukti diterima, sedang diverifikasi':'Menunggu pembayaran dan bukti'),paid],
+  ['Dikemas','',i>=0],
+  [k?'Dikirim':'Siap diambil',k?(o.resi?svcName(o)+' · resi '+o.resi:''):(o.pdate?fmtDay(o.pdate)+', '+o.pslot:''),k?(st==='Dikirim'||st==='Selesai'):(st==='Siap diambil'||st==='Selesai')],
+  ['Selesai','',st==='Selesai']];
+ const cu=items.findIndex(x=>!x[2]);
+ return `<ul class="tl">${items.map((x,j)=>`<li class="${x[2]?'d':(j===cu?'c':'')}"><div>${x[0]}${x[1]?'<small>'+esc(x[1])+'</small>':''}</div></li>`).join('')}</ul>`}
+function orderView(o){const st=o.status;let body='';
+ if(st==='Menunggu bayar')body=(o.tolak?`<div class="warn"><b>Bukti sebelumnya belum bisa diverifikasi.</b> ${esc(o.tolak)}. Silakan unggah ulang.</div>`:'')+payPanel(o);
+ else if(st==='Kedaluwarsa')body=`<div class="warn">Batas waktu pembayaran sudah lewat. Silakan buat pesanan baru atau hubungi admin WhatsApp ${CFG.waShow}.</div>`;
+ else if(st==='Menunggu verifikasi')body=`<div class="info">${S.busy===o.no?'<b>Memeriksa bukti pembayaran…</b>':'<b>Bukti pembayaran sudah kami terima.</b> '+(o.auto&&!o.auto.ok?'Perlu dicek manual oleh admin, mohon ditunggu.':'Admin sedang memverifikasi.')+' Buka menu Cek lagi nanti untuk melihat status.'}</div>${o.bukti?`<img class="proof" src="${o.bukti}" alt="Bukti yang diunggah">`:''}`;
+ else body=timeline(o)+(o.metode==='ambil'?`<div class="loc"><b>${CFG.pick.lokasi}</b><br>${CFG.pick.alamat}<br>Jadwal: ${o.pdate?fmtDay(o.pdate)+', pukul '+o.pslot:'-'}</div>`:'');
+ return `<div class="card sec"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><h2 style="margin:0">Pesanan <span class="no" style="font-size:20px">${o.no}</span></h2><span class="bd ${slug(st)}">${st}</span></div>
+ <p class="sub" style="margin-top:6px">${esc(o.nama)} · ${o.qty} kalender · ${esc(recv(o))} · Total ${rp(o.total)}</p>${body}
+ <div class="nav"><button class="btn ghost" id="cekout">Cek pesanan lain</button><button class="btn ghost" id="again">Buat pesanan baru</button></div></div>`}
+function cekView(){const o=ORD.find(x=>x.no===S.cek);if(o)return orderView(o);
+ return `<div class="card pin"><h2>Cek status pesanan</h2><p class="sub" style="color:var(--mute);margin:6px 0 12px">Masukkan nomor pesanan dan 4 digit terakhir nomor WhatsApp pemesan.</p>
+ <input type="text" id="cn" placeholder="KAL27-0001" autocomplete="off" style="letter-spacing:1px;text-transform:uppercase;text-align:center;font-size:18px" aria-label="Nomor pesanan"><input type="text" id="c4" placeholder="4 digit akhir WA" inputmode="numeric" maxlength="4" aria-label="4 digit akhir WhatsApp" style="letter-spacing:3px;font-size:18px"><div class="err" id="ce" style="display:none;color:var(--red);margin-bottom:8px">Pesanan tidak ditemukan. Periksa nomor dan 4 digit akhir WhatsApp.</div><button class="btn" id="cekgo" style="width:100%">Cek pesanan</button></div>`}
+/* ===== beranda & konfirmasi infaq ===== */
+function homeView(){return `<h1 style="position:absolute;left:-9999px">Infaq Kalender Pesantren Persis Tarogong</h1><p style="text-align:center;font-weight:700;color:#2E6A47;font-size:19px;margin:16px 0 4px">Infaq Kalender 2027</p><p style="text-align:center;color:var(--mute);margin:0 0 14px">Pesantren Persis Tarogong · 1448–1449 H</p>
+ <div class="card sec intro"><p><b>Bismillahirrahmanirrahim.</b></p>
+ <p>Almanak / Kalender Pesantren Persis Tarogong, selain sebagai sarana penunjuk waktu dan penunjang pelaksanaan ibadah, juga memfasilitasi dan mengajak Bapak/Ibu/Saudara/i kaum muslimin untuk ikut serta bersama kami memberdayakan ummat melalui pendidikan, dengan memberikan zakat, infaq maupun shodaqoh.</p>
+ <p>Untuk itu, bagi yang berminat mendapatkan Almanak, dapat mengisi form pemesanan ini, atau <a href="#infaq" style="color:var(--brand);font-weight:600">Konfirmasi Infaq</a> jika sudah lakukan transfer.</p>
+ <p>Jazakumullahu khairon katsiro.</p><p style="margin-bottom:0;color:var(--mute)">Admin @persistarogong</p></div>
+ 
+<div class="hm"><button class="hb pri" data-nav="form"><span class="ic">🛒</span><b>Pemesanan</b><span>Pesan kalender 2027 dan pilih pengiriman kurir atau ambil di pesantren.</span></button>
+<button class="hb" data-nav="infaq"><span class="ic">🤲</span><b>Konfirmasi Infaq</b><span>Sudah transfer infaq? Unggah bukti transfer agar kami bisa mencatatnya.</span></button></div>
+<p style="text-align:center;color:var(--mute)">Sudah memesan? <a href="#cek" style="color:var(--brand);font-weight:600">Cek status pesanan</a></p>`}
+function infaqView(){
+ if(S.idone)return `<div class="card ty"><div class="ar" aria-hidden="true">جزاكم الله خيرًا</div><h2>Jazakumullahu khairan</h2><p style="font-size:18px"><b>Terima kasih ${esc(S.idone)}</b>, atas infaq yang Anda salurkan melalui Pesantren Persis Tarogong.</p><p>Bukti transfer Anda sudah kami terima. Semoga Allah SWT menerima amal Anda, melipatgandakan balasannya, dan memberkahi harta serta keluarga Anda.</p><p>Terima kasih telah turut bersama kami memberdayakan umat melalui pendidikan dan dakwah. Aamiin.</p><button class="btn" id="iagain" style="margin-top:12px">Kirim konfirmasi lain</button> <button class="btn ghost" data-nav="home" style="margin-top:12px">Ke beranda</button></div>`;
+ return `<div class="card sec"><h2>Konfirmasi Infaq</h2><p class="sub">Halaman ini hanya untuk melaporkan infaq yang sudah Anda transfer. Tidak ada pembayaran di sini. Cukup tulis nama Anda dan unggah bukti transfernya.</p>
+<div class="f" data-f="iname"><label class="lb" for="iname">Nama pengirim infaq <span class="req">*</span></label><input type="text" id="iname" value="${esc(S.iname)}" autocomplete="name" placeholder="Nama lengkap atau Hamba Allah"><div class="err"></div></div>
+<div class="f" data-f="ibukti"><div class="lb">Bukti transfer <span class="req">*</span></div><input type="file" id="ibukti" accept="image/*"><div id="iprev">${S.ibukti?`<img class="proof" src="${S.ibukti}" alt="Pratinjau bukti">`:''}</div><div class="hint">Foto atau screenshot bukti transfer.</div><div class="err"></div></div>
+<button class="btn" id="isend" style="width:100%">Kirim konfirmasi</button></div>`}
+function sendInfaq(){const n=($('#iname').value||'').trim();S.iname=n;clr('iname');clr('ibukti');let bad0=0;
+ if(n.length<2){bad('iname','Tulis nama Anda');bad0=1}
+ if(!S.ibukti){bad('ibukti','Pilih foto bukti transfer dulu');bad0=1}
+ if(bad0)return;
+ const id='INF-'+String(INF.reduce((m,x)=>Math.max(m,+x.id.slice(4)),0)+1).padStart(4,'0');
+ INF.unshift({id,ts:Date.now(),nama:n,bukti:S.ibukti,dicatat:false});saveInf();S.idone=n;S.iname='';S.ibukti='';render()}
+function infList(){const q=S.q.toLowerCase();const a=INF.filter(x=>!q||x.nama.toLowerCase().includes(q)||x.id.toLowerCase().includes(q));
+ return `${a.map(x=>`<div class="ic2"><img src="${x.bukti}" alt="Bukti ${esc(x.nama)}" data-zoom="1"><div style="margin-top:8px"><b>${esc(x.nama)}</b></div><div style="color:var(--mute);font-size:13.5px">${x.id} · ${fmtT(x.ts)}</div><label class="chk" style="margin-top:6px"><input type="checkbox" data-icat="${x.id}" ${x.dicatat?'checked':''}><span>Sudah dicatat</span></label></div>`).join('')||'<p style="color:var(--mute)">Belum ada data.</p>'}`}
+function infAdmin(){
+ return `<div class="stats"><div class="st"><b>${INF.length}</b><span>Konfirmasi infaq</span></div><div class="st"><b style="color:var(--red)">${INF.filter(x=>!x.dicatat).length}</b><span>Belum dicatat</span></div></div>
+ <div class="tool"><input type="search" id="q" placeholder="Cari nama" value="${esc(S.q)}"><button class="btn ghost sm" id="icsv">Salin CSV</button></div>
+ <div class="ig" id="il">${infList()}</div>`}
+/* ===== admin ===== */
+const STAT=['Menunggu bayar','Menunggu verifikasi','Dibayar','Dikemas','Dikirim','Siap diambil','Selesai','Kedaluwarsa'];
+function admin(){
+ if(!S.admin)return `<div class="card pin"><h2>Admin pesanan</h2><p class="sub" style="color:var(--mute);margin:6px 0">Masukkan kode admin untuk melihat hasil pemesanan.</p><input type="password" id="pin" inputmode="numeric" maxlength="8" aria-label="Kode admin"><div class="err" id="pe" style="display:none;color:var(--red)">Kode salah.</div><button class="btn" id="pinok" style="width:100%">Masuk</button><p class="hint" style="color:var(--mute);font-size:13px">Kode prototipe: 2027</p></div>`;
+ const sub=`<div class="chips" style="margin-bottom:14px"><button data-sub="pesanan" aria-pressed="${S.sub==='pesanan'}">Pesanan</button><button data-sub="infaq" aria-pressed="${S.sub==='infaq'}">Konfirmasi infaq (${INF.length})</button>${CFG.waNotif?`<button data-sub="wa" aria-pressed="${S.sub==='wa'}">Notifikasi WA (${OUT.length})</button>`:''}</div>`;
+ if(S.sub==='infaq')return sub+infAdmin();
+ if(CFG.waNotif&&S.sub==='wa')return sub+waView();
+ const n=ORD.length,cnt=s=>ORD.filter(o=>o.status===s).length,paid=ORD.filter(o=>o.bayar==='Lunas'),tot=paid.reduce((a,o)=>a+o.total,0);
+ return sub+`<div class="stats"><div class="st"><b>${n}</b><span>Total pesanan</span></div><div class="st"><b style="color:var(--amber)">${cnt('Menunggu bayar')}</b><span>Menunggu bayar</span></div><div class="st"><b style="color:var(--red)">${cnt('Menunggu verifikasi')}</b><span>Perlu verifikasi</span></div><div class="st"><b>${cnt('Dibayar')}</b><span>Siap dikemas</span></div><div class="st"><b>${paid.reduce((a,o)=>a+o.qty,0)}</b><span>Eksemplar lunas</span></div><div class="st"><b style="font-size:19px;padding:3px 0">${rp(tot)}</b><span>Dana masuk</span></div></div>
+ <div class="tool"><input type="search" id="q" placeholder="Cari nama, kota, nomor, resi" value="${esc(S.q)}"><button class="btn ghost sm" id="csv">Salin CSV</button><button class="btn ghost sm" id="rst">Reset data contoh</button></div>
+ <div class="chips" style="margin-bottom:12px">${['Semua',...STAT].map(s=>`<button data-fl="${s}" aria-pressed="${S.filter===s}">${s}${s==='Semua'?'':' ('+cnt(s)+')'}</button>`).join('')}</div><div class="ol" id="ol">${olist()}</div>`}
+function olist(){const q=S.q.toLowerCase();const a=ORD.filter(o=>(S.filter==='Semua'||o.status===S.filter)&&(!q||[o.no,o.nama,o.kota,o.resi,o.prov].join(' ').toLowerCase().includes(q))).sort((x,y)=>y.ts-x.ts);
+ if(!a.length)return `<p style="color:var(--mute)">Tidak ada pesanan yang cocok.</p>`;
+ return a.map(o=>`<button class="oc" data-no="${o.no}"><div class="h"><span class="on">${o.no}</span><span class="m">${fmtT(o.ts)}</span></div><div class="nm">${esc(o.nama)}</div><div class="m">${o.qty} kalender · ${o.metode==='ambil'?'Ambil '+fmtDay(o.pdate).replace(/ \d{4}$/,'')+' '+esc(o.pslot):esc(o.kota)+' · '+esc(svcName(o))}</div><div class="m num">Total ${rp(o.total)}${o.resi?' · Resi '+esc(o.resi):''}</div><div class="b"><span class="bd ${slug(o.status)}">${o.status}</span>${o.bayar==='Lunas'?'<span class="bd">Lunas · '+esc(o.via)+'</span>':''}${o.auto&&o.auto.ok?'<span class="bd Dibayar">Cocok otomatis</span>':''}${o.auto&&!o.auto.ok&&o.status==='Menunggu verifikasi'?'<span class="bd Menungguverifikasi">Cek manual</span>':''}</div></button>`).join('')}
+function waView(){return `<p class="info">Pesan di bawah adalah <b>simulasi</b>. Di versi sebenarnya setiap baris dikirim otomatis lewat API notifikasi WhatsApp Anda. Pemberitahuan pesanan baru dan bukti masuk dikirim ke admin (${CFG.adminWA.replace(/^62/,'0')}), kabar status dikirim ke pemesan.</p>
+ <div class="tool"><button class="btn ghost sm" id="clrwa">Kosongkan log</button></div>
+ <div class="wl">${OUT.length?OUT.map(m=>`<div class="wm"><div class="t"><span><span class="bd ${m.role==='Admin'?'Menunggubayar':'Selesai'}">${m.role}</span> ${EVL[m.ev]} · ${m.no}</span><span>ke ${esc(m.to)} · ${fmtT(m.ts)}</span></div><pre>${esc(m.text)}</pre></div>`).join(''):'<p style="color:var(--mute)">Belum ada notifikasi.</p>'}</div>`}
+function modal(no){const o=ORD.find(x=>x.no===no);if(!o)return;const paid=o.bayar==='Lunas',k=o.metode==='kirim';
+ const opts=paid?(k?['Dibayar','Dikemas','Dikirim','Selesai']:['Dibayar','Dikemas','Siap diambil','Selesai']):[o.status];
+ const msg=({'Menunggu bayar':()=>`Assalamu'alaikum ${o.nama}, kami mengingatkan pesanan kalender ${o.no} (total ${rp(o.total)}) menunggu pembayaran.`,Dibayar:()=>TPL.lunas(o),Dikirim:()=>TPL.kirim(o),'Siap diambil':()=>TPL.ambil(o)}[o.status]||(()=>`Assalamu'alaikum ${o.nama}, ini admin Kalender 2027 Persis Tarogong. Terkait pesanan ${o.no}.`))();
+ const ov=document.createElement('div');ov.className='ov';ov.innerHTML=`<div class="md" role="dialog" aria-modal="true"><div class="hd"><h2 style="font-size:20px">${o.no} <span class="bd ${slug(o.status)}" style="vertical-align:middle">${o.status}</span></h2><button class="x" aria-label="Tutup">×</button></div>
+ <dl class="rv"><div><dt>Pemesan</dt><dd>${esc(o.nama)}<br>${esc(o.wa)}${o.email?'<br>'+esc(o.email):''}<br><span style="font-weight:400;color:var(--mute)">${esc(o.sebagai)}</span></dd></div>
+ <div><dt>${k?'Penerima':'Pengambil'}</dt><dd>${esc(o.penerima)} · ${esc(o.hp)}</dd></div>
+ ${k?`<div><dt>Alamat</dt><dd>${esc(o.alamat)}<br>Kec. ${esc(o.kec)}, ${esc(o.kota)}, ${esc(o.prov)} ${esc(o.pos)}</dd></div>`:`<div><dt>Ambil di pesantren</dt><dd>${fmtDay(o.pdate)}<br>pukul ${esc(o.pslot)}</dd></div>`}
+ ${o.catatan?`<div><dt>Catatan</dt><dd>${esc(o.catatan)}</dd></div>`:''}
+ <div><dt>Pesanan</dt><dd>${o.qty} kalender${k?' (±'+o.kg+' kg) · '+esc(svcName(o)):''}</dd></div>
+ <div><dt>Biaya</dt><dd class="num">Infaq ${rp(o.infaq)}${k?' + ongkir '+rp(o.ongkir)+' − diskon '+rp(o.diskon):''}<br>Total ${rp(o.total)} <span style="font-weight:400;color:var(--mute)">(kode unik ${o.kode})</span></dd></div>
+ <div><dt>Pembayaran</dt><dd>${paid?'Lunas via '+esc(o.via)+'<br><span style="font-weight:400;color:var(--mute)">Dikonfirmasi '+fmtT(o.paidAt)+'</span>':(o.status==='Menunggu verifikasi'?'Bukti diunggah via '+esc(o.via):(o.status==='Kedaluwarsa'?'Kedaluwarsa':'Belum bayar, batas '+fmtT(o.exp)))}</dd></div>${o.auto?`<div><dt>Baca bukti</dt><dd>${o.auto.ok?'Cocok otomatis: terbaca '+rp(o.auto.nominal)+', sama dengan tagihan':'Perlu cek manual: '+esc(o.auto.why)}<br><span style="font-weight:400;color:var(--mute)">${esc(o.auto.src)} · kode unik ${o.kode}</span></dd></div>`:''}</dl>
+ ${o.bukti?`<div style="font-weight:600;margin-top:10px">Bukti pembayaran</div><img class="proof" src="${o.bukti}" alt="Bukti pembayaran">`:''}
+ ${o.status==='Menunggu verifikasi'?`<div class="f" style="margin-top:8px"><label>Alasan jika ditolak</label><input type="text" id="mrj" placeholder="Contoh: nominal belum sesuai"></div><div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px"><button class="btn" id="mok">Konfirmasi pembayaran</button><button class="btn red" id="mno">Tolak bukti</button></div>`:''}
+ ${o.status==='Menunggu bayar'?`<div style="margin:10px 0 14px"><button class="btn ghost sm" id="mok">Tandai lunas manual (mis. bayar tunai)</button></div>`:''}
+ ${paid?`<div class="f" style="margin-top:14px"><label>Status pesanan</label><select id="mst">${opts.map(s=>`<option${o.status===s?' selected':''}>${s}</option>`).join('')}</select></div>
+ ${k?`<div class="f"><label>Nomor resi</label><input type="text" id="mrs" value="${esc(o.resi)}" placeholder="Wajib diisi saat status Dikirim"><div class="err"></div></div>`:''}
+ `:''}
+ <div class="f"><label>Catatan internal</label><textarea id="mnt" placeholder="Catatan follow up">${esc(o.note)}</textarea></div>
+ <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="msv">Simpan</button><a class="btn wa" style="text-decoration:none;display:inline-grid;align-items:center" target="_blank" rel="noopener" href="https://wa.me/${waNum(o.wa)}?text=${encodeURIComponent(msg)}">Kabari via WhatsApp</a></div></div>`;
+ document.body.appendChild(ov);const close=()=>ov.remove();
+ ov.addEventListener('click',e=>{if(e.target===ov||e.target.closest('.x'))close()});
+ const confirmPay=()=>{o.bayar='Lunas';o.paidAt=Date.now();o.status='Dibayar';if(!o.via)o.via='Manual';save(ORD);notify('lunas',o);close();toast('Pembayaran dikonfirmasi.');render()};
+ const mok=$('#mok',ov);if(mok)mok.onclick=confirmPay;
+ const mno=$('#mno',ov);if(mno)mno.onclick=()=>{const r=$('#mrj',ov).value.trim();if(!r){$('#mrj',ov).style.borderColor='var(--red)';return}o.tolak=r;o.status='Menunggu bayar';o.bukti='';save(ORD);notify('tolak',o);close();toast('Bukti ditolak. Alasannya tampil di halaman Cek pemesan.');render()};
+ $('#msv',ov).onclick=()=>{o.note=$('#mnt',ov).value;
+  if(paid){const ns=$('#mst',ov).value;if(k){const rs=$('#mrs',ov).value.trim();if(ns==='Dikirim'&&!rs){const f=$('#mrs',ov).closest('.f');f.classList.add('bad');$('.err',f).textContent='Isi nomor resi dulu';return}o.resi=rs}
+   const ch=ns!==o.status;o.status=ns;save(ORD);if(ch){if(ns==='Dikirim')notify('kirim',o);if(ns==='Siap diambil')notify('ambil',o)}}
+  else save(ORD);close();toast('Tersimpan');render()}}
+/* ===== render & events ===== */
+function pubHead(){if(MODE!=='public')return;
+ const h=$('#hd');
+ const full=S.tab==='home'||(S.tab==='form'&&S.step===1)||(S.tab==='infaq'&&!S.idone);
+ if(full)h.innerHTML=`<header class="hdr"><img class="rs" src="img/rosette.png" alt="">${S.tab==='home'?'<a class="adl" href="admin/">Admin</a>':'<button class="bk bkt" data-nav="home">← Kembali ke awal</button>'}<div class="in"><div class="tx"><img src="img/logo.png" alt="Pesantren Persatuan Islam Tarogong"><div class="yr">2027</div><div class="hj" lang="ar">١٤٤٨–١٤٤٩</div></div><div class="mk" aria-hidden="true"><img class="m1" src="img/m1.webp" alt=""><img class="m2" src="img/m2.webp" alt=""><img class="m3" src="img/m3.webp" alt=""></div></div></header>`;
+ else h.innerHTML=`<div class="bar"><div class="in"><a class="lg" href="#home" aria-label="Ke halaman awal"><img src="img/logo.png" alt="Pesantren Persatuan Islam Tarogong"></a><button class="bk" data-nav="home">← Kembali ke awal</button></div></div>`}
+function render(){pubHead();const a=$('#app');
+ $('#tF')?.setAttribute('aria-selected',S.tab==='form');$('#tI')?.setAttribute('aria-selected',S.tab==='infaq');$('#tC')?.setAttribute('aria-selected',S.tab==='cek');$('#tA')?.setAttribute('aria-selected',S.tab==='admin');
+ const v=ORD.filter(o=>o.status==='Menunggu verifikasi').length,c=$('#tAc');if(c){c.hidden=!v;c.textContent=v}
+ if(S.tab==='admin'){a.innerHTML=admin();return}
+ if(S.tab==='cek'){a.innerHTML=cekView();return}
+ if(S.tab==='home'){a.innerHTML=homeView();window.scrollTo({top:0});return}
+ if(S.tab==='infaq'){a.innerHTML=infaqView();window.scrollTo({top:0});return}
+ if(S.step>=6){const o=ORD.find(x=>x.no===S.ono);if(!o){S.step=1;S.ono=''}else{a.innerHTML=stepper()+(S.step===8?doneView(o):`<div class="card sec"><h2>${S.step===6?'Pembayaran':'Kirim bukti transfer'}</h2>${S.step===6?payStep1(o):payStep2(o)}</div>`);window.scrollTo({top:0});return}}
+ a.innerHTML=stepper()+[s1,s2,s3,s4,s5][S.step-1]();window.scrollTo({top:0})}
+function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2400)}
+function bad(k,m){const f=$(`[data-f="${k}"]`);if(!f)return;f.classList.add('bad');$('.err',f).textContent=m}
+function clr(k){const f=$(`[data-f="${k}"]`);if(f)f.classList.remove('bad')}
+function validate(st){const d=S.d;let ok=true;document.querySelectorAll('.f.bad').forEach(e=>e.classList.remove('bad'));
+ const need=(k,m='Wajib diisi')=>{if(!String(d[k]).trim()){bad(k,m);ok=false}};
+ if(st===1&&!d.agree){bad('agree','Centang untuk melanjutkan');ok=false}
+ if(st===2){need('nama');if(!d.wa.trim()){bad('wa','Wajib diisi');ok=false}else if(!waOK(d.wa)){bad('wa','Nomor WhatsApp tidak valid (contoh 081234567890)');ok=false}
+  if(d.email&&!/^\S+@\S+\.\S+$/.test(d.email)){bad('email','Format email belum benar');ok=false}}
+ if(st===3){if(!d.same){need('penerima');if(!d.hp.trim()){bad('hp','Wajib diisi');ok=false}else if(!waOK(d.hp)){bad('hp','Nomor HP tidak valid');ok=false}}
+  if(d.metode==='kirim'){need('prov','Pilih provinsi');need('kota');need('kec');need('alamat');if(!/^\d{5}$/.test(d.pos)){bad('pos','Kode pos 5 angka');ok=false}}}
+ if(st===4){if(!d.qty||d.qty<1){ok=false;toast('Jumlah minimal 1')}
+  if(d.metode==='kirim'){if(!cur()){bad('kurir','Pilih salah satu layanan kurir');ok=false}}else{need('pdate','Pilih tanggal');if(!d.pslot){bad('pslot','Pilih jam pengambilan');ok=false}}
+  if(d.infaqMode==='lebih'&&infaq()<CFG.infaqMin*d.qty){bad('infaqVal','Infaq minimal '+rp(CFG.infaqMin*d.qty));ok=false}}
+ if(!ok){const f=$('.f.bad');f&&f.scrollIntoView({block:'center',behavior:'smooth'})}return ok}
+function refresh4(){const o=$('#opts');if(o)o.innerHTML=optsHTML();const s=$('#sum');if(s)s.innerHTML=sumHTML();const q=$('#iq');if(q)q.textContent=S.d.qty;const g=$('#kgn');if(g)g.textContent=kg()}
+const app=$('#app');
+app.addEventListener('input',e=>{const t=e.target,k=t.dataset.k;
+ if(t.id==='q'){S.q=t.value;const l=$('#ol');if(l)l.innerHTML=olist();const il=$('#il');if(il)il.innerHTML=infList();return}
+ if(!k)return;
+ S.d[k]=t.type==='checkbox'?t.checked:(k==='qty'?Math.max(0,Math.min(CFG.maxQty,parseInt(t.value)||0)):t.value);
+ clr(k);if(k==='same')render();
+ if(k==='prov'){S.d.kurir='';S.d.layanan='';render()}
+ if(k==='kota'){const e=$('[data-k=kec]');if(e)e.setAttribute('list',/garut/i.test(t.value)?'dlKec':'')}
+ if(k==='qty'||k==='infaqVal')refresh4()});
+app.addEventListener('change',e=>{const t=e.target;
+ if(t.dataset.icat){const x=INF.find(i=>i.id===t.dataset.icat);if(x){x.dicatat=t.checked;saveInf();render()}return}
+ if(t.id==='ibukti'){const f=t.files[0];if(!f)return;shrink(f,u=>{if(!u){toast('File tidak bisa dibaca. Pilih foto atau screenshot.');return}S.ibukti=u;clr('ibukti');$('#iprev').innerHTML=`<img class="proof" src="${u}" alt="Pratinjau bukti">`});return}
+ if(t.dataset.metode){S.d.metode=t.dataset.metode;S.d.kurir='';S.d.layanan='';render()}
+ if(t.dataset.svc){const[c,s]=t.dataset.svc.split('|');S.d.kurir=c;S.d.layanan=s;clr('kurir');refresh4()}
+ if(t.dataset.slot){S.d.pslot=t.dataset.slot;clr('pslot');document.querySelectorAll('.slots label').forEach(l=>l.classList.toggle('sel',l.contains(t)))}
+ if(t.dataset.inf){S.d.infaqMode=t.dataset.inf;const v=$('#ivw');if(v)v.hidden=S.d.infaqMode!=='lebih';refresh4()}
+ if(t.id==='bukti'){const f=t.files[0];if(!f)return;shrink(f,u=>{if(!u){toast('File tidak bisa dibaca. Pilih foto atau screenshot.');return}S.bukti=u;clr('bukti');$('#prev').innerHTML=`<img class="proof" src="${u}" alt="Pratinjau bukti">`})}});
+function shrink(file,cb){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const m=900,k=Math.min(1,m/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.72))};im.onerror=()=>cb(null);im.src=r.result};r.onerror=()=>cb(null);r.readAsDataURL(file)}
+app.addEventListener('click',e=>{if(e.target.dataset&&e.target.dataset.zoom){e.target.classList.toggle('big');return}
+ const t=e.target.closest('button,a');if(!t)return;
+ if(t.dataset.nav){location.hash=t.dataset.nav==='home'?'home':t.dataset.nav;return}
+ if(t.id==='isend'){sendInfaq();return}
+ if(t.id==='iagain'){S.idone='';render();return}
+ if(t.id==='icsv'){const rows=['id,waktu,nama,dicatat',...INF.map(x=>[x.id,new Date(x.ts).toISOString(),'"'+x.nama.replace(/"/g,'""')+'"',x.dicatat?'ya':'belum'].join(','))].join('\n');try{navigator.clipboard.writeText(rows).then(()=>toast('CSV disalin'),()=>toast('Gagal menyalin'))}catch(x){toast('Gagal menyalin')}return}
+ if(t.dataset.copy){try{navigator.clipboard.writeText(t.dataset.copy).then(()=>toast('Disalin'),()=>toast('Gagal menyalin'))}catch(x){toast('Gagal menyalin')}}
+ else if(t.dataset.go){const to=+t.dataset.go;if(to>S.step&&!validate(S.step))return;S.step=to;render()}
+ else if(t.dataset.q){S.d.qty=Math.max(1,Math.min(CFG.maxQty,(S.d.qty||0)+ +t.dataset.q));const i=$('[data-k=qty]');if(i)i.value=S.d.qty;refresh4()}
+ else if(t.id==='submit')submit();
+ else if(t.dataset.ptab){S.ptab=t.dataset.ptab;render()}
+ else if(t.dataset.pstep){S.pstep=t.dataset.pstep;if(S.tab==='form'&&S.ono)S.step=S.pstep==='bukti'?7:6;render()}
+ else if(t.id==='dlr'){const o=ORD.find(x=>x.no===t.dataset.no);if(o){S.receipt=receiptPNG(o);render()}}
+ else if(t.id==='sendbukti')sendBukti(t.dataset.no);
+ else if(t.id==='again'){S.cek='';S.bukti='';S.ono='';S.receipt='';S.pstep='bayar';S.step=1;S.tab='form';location.hash='form';Object.assign(S.d,{agree:false,nama:'',wa:'',email:'',penerima:'',hp:'',kota:'',kec:'',alamat:'',pos:'',catatan:'',qty:1,kurir:'',layanan:'',pdate:'',pslot:'',infaqMode:'min',infaqVal:''});render()}
+ else if(t.id==='cekout'){S.cek='';S.bukti='';render()}
+ else if(t.id==='cekgo'){const no=$('#cn').value.trim().toUpperCase(),w=$('#c4').value.trim(),o=ORD.find(x=>x.no===no);if(o&&waNum(o.wa).slice(-4)===w){S.cek=no;S.pstep='bayar';render()}else $('#ce').style.display='block'}
+ else if(t.id==='pinok')pin();
+ else if(t.dataset.sub){S.sub=t.dataset.sub;render()}
+ else if(t.dataset.fl){S.filter=t.dataset.fl;render()}
+ else if(t.id==='csv')csv();
+ else if(t.id==='clrwa'){OUT=[];saveOut();render()}
+ else if(t.id==='rst'){ORD=seed();OUT=[];saveOut();toast('Data contoh dikembalikan');render()}
+ else if(t.dataset.no)modal(t.dataset.no)});
+app.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='pin')pin()});
+function pin(){if($('#pin').value===CFG.pin){S.admin=true;render()}else $('#pe').style.display='block'}
+function csv(){const H=['No','Waktu','Nama','WhatsApp','Penerimaan','Penerima/pengambil','HP','Provinsi','Kota','Kecamatan','Alamat','Kode pos','Jadwal ambil','Jumlah','Kurir','Ongkir','Diskon ongkir','Infaq','Total','Status','Bayar via','Resi','Catatan'];
+ const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+ const t=[H.map(q).join(',')].concat(ORD.map(o=>[o.no,new Date(o.ts).toISOString(),o.nama,o.wa,o.metode,o.penerima,o.hp,o.prov,o.kota,o.kec,o.alamat,o.pos,o.metode==='ambil'?o.pdate+' '+o.pslot:'',o.qty,svcName(o),o.ongkir,o.diskon,o.infaq,o.total,o.status,o.via,o.resi,o.note].map(q).join(','))).join('\n');
+ try{navigator.clipboard.writeText(t).then(()=>toast('CSV disalin'),()=>toast('Gagal menyalin'))}catch(e){toast('Gagal menyalin')}}
+function submit(){if(!validate(4))return;const d=S.d,c=cur(),k=d.metode==='kirim',n=ORD.length?Math.max(...ORD.map(o=>+o.no.split('-')[1]))+1:1,kd=newKode();
+ const o={no:'KAL27-'+String(n).padStart(4,'0'),ts:Date.now(),nama:d.nama.trim(),wa:d.wa.trim(),email:d.email.trim(),sebagai:d.sebagai,metode:d.metode,penerima:(d.same?d.nama:d.penerima).trim(),hp:(d.same?d.wa:d.hp).trim(),prov:k?d.prov:'',kota:k?d.kota.trim():'',kec:k?d.kec.trim():'',alamat:k?d.alamat.trim():'',pos:k?d.pos:'',catatan:d.catatan.trim(),qty:d.qty,kg:kg(),kurir:k?d.kurir:'',layanan:k?d.layanan:'',etd:k?c.etd:'',pdate:k?'':d.pdate,pslot:k?'':d.pslot,ongkir:ongB(),diskon:disc(),infaq:infaq(),base:total(),kode:kd,total:ceil1000(total())+kd,exp:Date.now()+CFG.expH*36e5,via:'QRIS',bukti:'',buktiAt:0,tolak:'',auto:null,hash:'',paidAt:0,status:'Menunggu bayar',bayar:'Belum',resi:'',note:''};
+ ORD.push(o);save(ORD);notify('baru_admin',o);notify('baru_pemesan',o);
+ S.ono=o.no;S.tab='form';S.step=6;S.pstep='bayar';S.bukti='';S.receipt='';location.hash='form';render()}
+function hashStr(t){let h=5381;for(let i=0;i<t.length;i+=7)h=((h<<5)+h+t.charCodeAt(i))|0;return h+':'+t.length}
+function toBlob(u){const p=u.split(','),m=p[0].match(/:(.*?);/)[1],bin=atob(p[1]),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new Blob([a],{type:m})}
+let SAMPLE;async function getSample(){if(SAMPLE!==undefined)return SAMPLE;try{SAMPLE=window.claude?await window.claude.use('sample'):null}catch(e){SAMPLE=null}return SAMPLE}
+async function readProof(img,sim){
+ const dg=String(sim||'').replace(/\D/g,'');if(dg)return{nominal:parseInt(dg,10),status:'berhasil',src:'simulasi nominal'};
+ const sp=await getSample();if(!sp)return{nominal:null,err:'Pembacaan otomatis tidak tersedia di tampilan ini',src:'-'};
+ try{const lim=await sp.limits();if(!lim||!lim.images)return{nominal:null,err:'Pembacaan gambar tidak tersedia',src:'-'};
+  const res=await sp('Gambar ini adalah bukti pembayaran (transfer bank, mobile banking, atau QRIS). Baca nominal yang dibayarkan sebagai angka rupiah utuh tanpa titik atau koma pemisah, dan status transaksinya. Balas HANYA JSON: {"nominal": angka atau null, "status": "berhasil" atau "gagal" atau "tidak_jelas"}. Jika gambar bukan bukti pembayaran atau nominal tidak terbaca jelas, nominal harus null. Jangan menebak.',{images:[toBlob(img)],modelTier:'quick',cache:false});
+  const m=res.text.match(/\{[\s\S]*\}/),j=m?JSON.parse(m[0]):null;
+  return{nominal:j&&Number.isFinite(j.nominal)?j.nominal:null,status:j&&j.status,src:'Claude (baca gambar)',err:j&&j.nominal==null?'Nominal tidak terbaca':''}
+ }catch(e){return{nominal:null,err:'Gagal membaca bukti',src:'-'}}}
+async function sendBukti(no){const o=ORD.find(x=>x.no===no);if(!o)return;if(!S.bukti){bad('bukti','Pilih foto bukti pembayaran dulu');return}
+ const sim=($('#simnom')||{}).value||'',img=S.bukti;
+ o.bukti=img;o.via='QRIS';o.buktiAt=Date.now();o.tolak='';o.status='Menunggu verifikasi';o.hash=hashStr(img);o.auto=null;S.bukti='';S.busy=o.no;save(ORD);render();
+ const r=await readProof(img,sim),dup=ORD.find(x=>x.no!==o.no&&x.hash&&x.hash===o.hash);
+ let ok=false,why='';
+ if(dup)why='Gambar bukti sama dengan pesanan '+dup.no;
+ else if(r.nominal==null)why=r.err||'Nominal tidak terbaca';
+ else if(r.nominal!==o.total)why='Nominal terbaca '+rp(r.nominal)+', tagihan '+rp(o.total);
+ else if(r.status==='gagal')why='Bukti menunjukkan transaksi tidak berhasil';
+ else ok=true;
+ o.auto={nominal:r.nominal,ok,why,src:r.src,ts:Date.now()};
+ if(ok){o.bayar='Lunas';o.paidAt=Date.now();o.status='Dibayar'}
+ S.busy='';save(ORD);if(S.tab==='form'&&S.ono===o.no){S.step=8;S.receipt=''}toast(ok?'Pembayaran cocok dan terkonfirmasi otomatis':'Bukti diterima. Admin akan memverifikasi.');render()}
+function route(){const h=location.hash;if(MODE==='admin'){S.tab='admin';render();return}S.tab=h==='#cek'?'cek':h==='#form'?'form':h==='#infaq'?'infaq':'home';if(S.tab!=='infaq')S.idone='';render()}
+
+if(MODE==='admin'){['tF','tI','tC'].forEach(i=>$('#'+i).remove());$('#bname').innerHTML='Admin Infaq Kalender<small>Pesantren Persis Tarogong</small>';document.title='Admin – Infaq Kalender'}
+document.addEventListener('click',e=>{const t=e.target.closest('#hd [data-nav]');if(t)location.hash='home'});
+addEventListener('hashchange',route);route();
+</script>
+</body>
+</html>
