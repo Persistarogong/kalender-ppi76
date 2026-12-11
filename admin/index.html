@@ -195,6 +195,7 @@ main{max-width:980px;margin:0 auto;padding:18px 16px 60px}
 .vab .n{font-weight:700;font-size:18px;font-variant-numeric:tabular-nums;flex:1;min-width:150px}
 .qr{display:grid;place-items:center;gap:6px;text-align:center;border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
 .warn{background:#FDE8E3;color:#8A2616;border-radius:12px;padding:10px 14px;margin:10px 0;font-size:14.5px}
+.ok{background:#E6F4EA;color:#1F5C33;border-radius:12px;padding:10px 14px;font-size:14.5px}
 .info{background:#E8F3EC;border-radius:12px;padding:10px 14px;margin:10px 0;font-size:14.5px}
 .proof{max-width:100%;max-height:300px;border-radius:12px;border:1px solid var(--line);display:block;margin:8px 0}
 .tl{list-style:none;margin:12px 0;padding:0}
@@ -261,7 +262,7 @@ async function api(a,body){let r;try{r=await fetch(API+'?a='+a,{method:body?'POS
  let j=null;try{j=await r.json()}catch(e){}if(!r.ok)throw new Error((j&&j.error)||'Terjadi kesalahan di server');return j}
 const SYNCF=o=>JSON.stringify([o.status,o.bayar,o.paidAt,o.resi,o.note,o.tolak]);
 function save(){if(MODE!=='admin')return;ORD.forEach(o=>{const k=SYNCF(o);if(SNAP[o.no]!==k){SNAP[o.no]=k;api('update',{no:o.no,status:o.status,bayar:o.bayar,paidAt:o.paidAt,resi:o.resi,note:o.note,tolak:o.tolak}).catch(e=>toast(e.message))}})}
-async function loadAdmin(){const[o,i,c]=await Promise.all([api('orders'),api('infaq_list'),api('config')]);ORD=o.map(x=>({...x,bukti:x.bukti?'../'+x.bukti:''}));INF=i.map(x=>({...x,bukti:'../'+x.bukti}));CONF=c;SNAP={};ORD.forEach(x=>SNAP[x.no]=SYNCF(x))}
+async function loadAdmin(){const[o,i,c,sh]=await Promise.all([api('orders'),api('infaq_list'),api('config'),api('sheet_get').catch(()=>SH)]);SH=sh;ORD=o.map(x=>({...x,bukti:x.bukti?'../'+x.bukti:''}));INF=i.map(x=>({...x,bukti:'../'+x.bukti}));CONF=c;SNAP={};ORD.forEach(x=>SNAP[x.no]=SYNCF(x))}
 function saveOut(){MEMO=OUT;try{localStorage.setItem(CFG.outKey,JSON.stringify(OUT))}catch(e){}}
 function load(){let a=null;try{const t=localStorage.getItem(CFG.key);if(t)a=JSON.parse(t)}catch(e){}a=a||MEM||seed();let ch=0;a.forEach(o=>{if(o.status==='Menunggu bayar'&&o.exp<Date.now()){o.status='Kedaluwarsa';ch=1}});if(ch)save(a);return a}
 function loadOut(){try{const t=localStorage.getItem(CFG.outKey);if(t)return JSON.parse(t)}catch(e){}return MEMO||[]}
@@ -290,7 +291,7 @@ function seed(){
 /* ===== state ===== */
 const S={ono:'',receipt:'',pstep:'bayar',tab:MODE==='admin'?'admin':'home',iname:'',ibukti:'',idone:'',step:1,filter:'Semua',q:'',admin:false,sub:'pesanan',cek:'',ptab:'qris',bukti:'',
  d:{agree:false,nama:'',wa:'',email:'',sebagai:'Umum / Jama’ah',metode:'kirim',same:true,penerima:'',hp:'',prov:'Jawa Barat',kota:'',kec:'',alamat:'',pos:'',catatan:'',qty:1,kurir:'',layanan:'',pdate:'',pslot:'',infaqMode:'min',infaqVal:''}};
-let ORD=[],OUT=[],INF=[];
+let ORD=[],OUT=[],INF=[],SH={url:'',hasToken:false,last:null};
 const zone=()=>tierOf(S.d.prov,S.d.kota);
 const kg=()=>Math.max(1,Math.ceil(S.d.qty*CFG.kgPerEks));
 const cur=()=>{const d=S.d;if(d.metode!=='kirim'||!d.kurir||!zone())return null;return quote(d.kurir,d.layanan,zone(),kg())};
@@ -468,6 +469,12 @@ function setView(){const z=(CONF.tiers||Z1);
  <div class="f"><label>Kata sandi lama</label><input type="password" id="pw0" autocomplete="current-password"></div>
  <div class="row2"><div class="f"><label>Kata sandi baru (minimal 8 karakter)</label><input type="password" id="pw1" autocomplete="new-password"></div><div class="f"><label>Ulangi kata sandi baru</label><input type="password" id="pw2" autocomplete="new-password"></div></div>
  <button class="btn" id="pwsave" style="margin-top:8px">Ganti kata sandi</button></div>
+ <div class="card sec" style="margin-top:14px"><h2>Sinkron Google Sheets</h2><p class="sub">Setiap pesanan baru atau perubahan di admin (status, pembayaran, resi, catatan) langsung ditulis ke Google Sheet Anda. Satu arah: aplikasi ke Sheet.</p>
+ ${SH.url&&SH.last?`<div class="${SH.last.ok?'ok':'warn'}" style="margin:6px 0">${SH.last.ok?'Terhubung':'Gagal'}: ${esc(SH.last.msg)} (${new Date(SH.last.ts).toLocaleString('id-ID')})</div>`:(SH.url?'':'<div class="warn" style="margin:6px 0">Belum terhubung.</div>')}
+ <div class="f"><label>URL web app Apps Script (berakhiran /exec)</label><input type="url" id="shurl" style="width:100%" value="${esc(SH.url||'')}" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></div>
+ <div class="f"><label>Token rahasia (sama dengan TOKEN di script)</label><input type="password" id="shtok" style="width:100%" placeholder="${SH.hasToken?'Tersimpan. Isi hanya jika ingin mengganti':'Minimal 8 karakter'}" autocomplete="off"></div>
+ <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px"><button class="btn" id="shsave">Simpan &amp; tes koneksi</button><button class="btn ghost" id="shsync"${SH.url?'':' disabled'}>Sinkronkan semua pesanan sekarang</button></div>
+ <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:600">Cara memasang di Google Sheets</summary><ol style="margin:8px 0 0 18px;padding:0;font-size:14px;line-height:1.55"><li>Buat Google Sheet kosong, buka <b>Ekstensi &gt; Apps Script</b>, tempel isi file <b>Kode.gs</b>.</li><li>Ganti <b>TOKEN</b> dengan kata acak yang panjang.</li><li><b>Terapkan &gt; Deployment baru &gt; Aplikasi web</b>. Jalankan sebagai <b>Saya</b>, akses <b>Siapa saja</b>. Salin URL <b>/exec</b>.</li><li>Tempel URL dan token yang sama di atas, lalu klik <b>Simpan &amp; tes koneksi</b>, kemudian <b>Sinkronkan semua pesanan</b> sekali untuk mengisi data yang sudah ada.</li></ol></details></div>
  <div class="card sec" style="margin-top:14px"><h2>Ringkas</h2><p class="sub">Pesanan masuk otomatis ke tab Pesanan. Cocokkan nominal bukti transfer dengan total (3 digit terakhir adalah kode unik) sebelum menekan Konfirmasi pembayaran.</p></div>`}
 function infList(){const q=S.q.toLowerCase();const a=INF.filter(x=>!q||x.nama.toLowerCase().includes(q)||x.id.toLowerCase().includes(q));
  return `${a.map(x=>`<div class="ic2"><img src="${x.bukti}" alt="Bukti ${esc(x.nama)}" data-zoom="1"><div style="margin-top:8px"><b>${esc(x.nama)}</b></div><div style="color:var(--mute);font-size:13.5px">${x.id} · ${fmtT(x.ts)}</div><label class="chk" style="margin-top:6px"><input type="checkbox" data-icat="${x.id}" ${x.dicatat?'checked':''}><span>Sudah dicatat</span></label></div>`).join('')||'<p style="color:var(--mute)">Belum ada data.</p>'}`}
@@ -596,6 +603,8 @@ app.addEventListener('click',e=>{if(e.target.dataset&&e.target.dataset.zoom){e.t
  else if(t.id==='reload'){loadAdmin().then(()=>{toast('Data dimuat ulang');render()}).catch(e=>toast(e.message))}
  else if(t.id==='logout'){api('logout').then(()=>{S.admin=false;ORD=[];INF=[];render()})}
  else if(t.id==='pwsave'){const o=$('#pw0').value,n=$('#pw1').value;if(n.length<8){toast('Kata sandi baru minimal 8 karakter');return}if(n!==$('#pw2').value){toast('Ulangi kata sandi tidak sama');return}api('chpw',{old:o,new:n}).then(()=>{toast('Kata sandi berhasil diganti');['#pw0','#pw1','#pw2'].forEach(i=>$(i).value='')}).catch(e=>toast(e.message))}
+ else if(t.id==='shsave'){t.disabled=true;api('sheet_save',{url:$('#shurl').value.trim(),token:$('#shtok').value.trim()}).then(()=>api('sheet_get')).then(x=>{SH=x;toast(x.url?'Terhubung ke Google Sheets':'Sinkron dimatikan');render()}).catch(e=>{toast(e.message);t.disabled=false})}
+ else if(t.id==='shsync'){t.disabled=true;t.textContent='Menyinkronkan…';api('sheet_sync',{}).then(r=>api('sheet_get').then(x=>{SH=x;toast(r.n+' pesanan disinkronkan');render()})).catch(e=>{toast(e.message);api('sheet_get').then(x=>{SH=x;render()}).catch(()=>{})})}
  else if(t.id==='setsave'){const z=TLAB.map((_,i)=>+$('#z'+(i+1)).value);api('save_settings',{tiers:z,qrisImg:S.qrisImg||''}).then(c=>{CONF=c;S.qrisImg='';toast('Pengaturan tersimpan');render()}).catch(e=>toast(e.message))}
  else if(t.dataset.no)modal(t.dataset.no)});
 app.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='pin')pin()});

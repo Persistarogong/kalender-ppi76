@@ -64,10 +64,42 @@ function image_from_dataurl(string $u, int $max = 3000000): array {
 function save_img(string $name, string $bin, string $ext): string { global $DATA; $f = $name.'-'.bin2hex(random_bytes(6)).'.'.$ext; file_put_contents($DATA.'/proofs/'.$f, $bin); return $f; }
 function send_img(string $f): void { global $DATA; $p = $DATA.'/proofs/'.basename($f); if (!is_file($p)) { http_response_code(404); exit; } $mt = mime_content_type($p); header('Content-Type: '.$mt); header('Cache-Control: private, max-age=300'); header('X-Content-Type-Options: nosniff'); readfile($p); exit; }
 function load_order(string $no): ?array { $s = db()->prepare("SELECT data FROM orders WHERE no=?"); $s->execute([$no]); $r = $s->fetchColumn(); return $r ? json_decode($r, true) : null; }
-function put_order(array $o): void { db()->prepare("INSERT INTO orders(no,ts,status,data) VALUES(?,?,?,?) ON CONFLICT(no) DO UPDATE SET status=excluded.status, data=excluded.data")->execute([$o['no'],$o['ts'],$o['status'],json_encode($o, JSON_UNESCAPED_UNICODE)]); }
+function put_order(array $o): void { sheet_queue($o); db()->prepare("INSERT INTO orders(no,ts,status,data) VALUES(?,?,?,?) ON CONFLICT(no) DO UPDATE SET status=excluded.status, data=excluded.data")->execute([$o['no'],$o['ts'],$o['status'],json_encode($o, JSON_UNESCAPED_UNICODE)]); }
 function expire(): void { $r = db()->query("SELECT data FROM orders WHERE status='Menunggu bayar'")->fetchAll(PDO::FETCH_COLUMN); foreach ($r as $j) { $o = json_decode($j, true); if (($o['exp'] ?? 0) < time()*1000) { $o['status'] = 'Kedaluwarsa'; put_order($o); } } }
 function pub(array $o): array { $x = $o; $x['hasBukti'] = !empty($o['buktiFile']); unset($x['buktiFile'], $x['buktiHash'], $x['bukti'], $x['note'], $x['hash']); $x['bukti'] = ''; return $x; }
 function adm(array $o): array { $x = $o; $x['hasBukti'] = !empty($o['buktiFile']); $x['bukti'] = !empty($o['buktiFile']) ? 'api.php?a=proofimg&no='.rawurlencode($o['no']) : ''; unset($x['buktiFile'], $x['buktiHash']); return $x; }
+
+// ---- Sinkron Google Sheets (Apps Script web app milik admin; satu arah: aplikasi -> Sheet) ----
+$SHEETQ = [];
+function sheet_cfg(): ?array { $c = setting('sheet'); return (is_array($c) && !empty($c['url']) && !empty($c['token'])) ? $c : null; }
+function sheet_cols(): array { return ['No Pesanan','Waktu pesan','Status','Pembayaran','Nama','WhatsApp','Email','Sebagai','Metode','Penerima','HP penerima','Provinsi','Kota/Kab','Kecamatan','Alamat','Kode pos','Layanan','Estimasi','Jadwal ambil','Jumlah (eks)','Berat (kg)','Ongkir','Diskon','Infaq','Kode unik','Total transfer','Dibayar pada','Bukti transfer','Konfirmasi otomatis','No resi','Catatan pemesan','Catatan admin','Alasan ditolak']; }
+function sheet_textcols(): array { return [1,5,10,15,18,26]; }
+function sheet_fmt(int $ms): string { if ($ms <= 0) return ''; $d = new DateTime('@'.intdiv($ms, 1000)); $d->setTimezone(new DateTimeZone('Asia/Jakarta')); return $d->format('Y-m-d H:i:s'); }
+function sheet_row(array $o): array {
+  $jd = $o['metode'] === 'ambil' ? trim(($o['pdate'] ?? '').' '.($o['pslot'] ?? '')) : '';
+  return [$o['no'], sheet_fmt((int)$o['ts']), $o['status'], $o['bayar'], $o['nama'], $o['wa'], $o['email'], $o['sebagai'] ?? '', $o['metode'] === 'ambil' ? 'Ambil di pesantren' : 'Dikirim', $o['penerima'], $o['hp'],
+    $o['prov'], $o['kota'], $o['kec'], $o['alamat'], $o['pos'], $o['layanan'], $o['etd'], $jd, (int)$o['qty'], (int)$o['kg'], (int)$o['ongkir'], (int)$o['diskon'], (int)$o['infaq'], (int)$o['kode'], (int)$o['total'],
+    sheet_fmt((int)($o['paidAt'] ?? 0)), !empty($o['buktiFile']) ? 'Ada' : 'Belum', !empty($o['auto']['ok']) ? 'Ya' : '', $o['resi'] ?? '', $o['catatan'] ?? '', $o['note'] ?? '', $o['tolak'] ?? ''];
+}
+function sheet_post(array $c, array $payload): array {
+  if (!function_exists('curl_init')) return [false, 'curl tidak tersedia di server'];
+  $payload['token'] = $c['token']; $payload['cols'] = sheet_cols(); $payload['text'] = sheet_textcols();
+  $h = curl_init($c['url']);
+  curl_setopt_array($h, [CURLOPT_POST=>true, CURLOPT_POSTFIELDS=>json_encode($payload, JSON_UNESCAPED_UNICODE), CURLOPT_HTTPHEADER=>['Content-Type: text/plain;charset=utf-8'], CURLOPT_RETURNTRANSFER=>true, CURLOPT_FOLLOWLOCATION=>true, CURLOPT_MAXREDIRS=>5, CURLOPT_CONNECTTIMEOUT=>8, CURLOPT_TIMEOUT=>40, CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS, CURLOPT_REDIR_PROTOCOLS=>CURLPROTO_HTTPS]);
+  $r = curl_exec($h); $err = curl_error($h); $code = (int)curl_getinfo($h, CURLINFO_RESPONSE_CODE); curl_close($h);
+  if ($r === false) return [false, 'Gagal terhubung: '.$err];
+  $j = json_decode((string)$r, true);
+  if (!is_array($j)) return [false, 'Balasan Apps Script tidak dikenali (HTTP '.$code.'). Pastikan akses web app: "Siapa saja".'];
+  if (empty($j['ok'])) return [false, (string)($j['error'] ?? 'Ditolak Apps Script')];
+  return [true, 'OK'];
+}
+function sheet_log(bool $ok, string $msg): void { setSetting('sheet_last', ['ts'=>time()*1000, 'ok'=>$ok, 'msg'=>mb_substr($msg, 0, 200)]); }
+function sheet_queue(array $o): void { global $SHEETQ; static $reg = false; $SHEETQ[$o['no']] = $o; if (!$reg) { $reg = true; register_shutdown_function('sheet_flush'); } }
+function sheet_flush(): void {
+  global $SHEETQ; if (!$SHEETQ) return; $q = array_values($SHEETQ); $SHEETQ = [];
+  try { $c = sheet_cfg(); if (!$c) return; if (function_exists('fastcgi_finish_request')) @fastcgi_finish_request(); elseif (function_exists('litespeed_finish_request')) @litespeed_finish_request();
+    [$ok, $m] = sheet_post($c, ['action'=>'upsert', 'rows'=>array_map('sheet_row', $q)]); sheet_log($ok, $ok ? count($q).' baris terkirim' : $m); } catch (Throwable $e) { }
+}
 
 $a = $_GET['a'] ?? '';
 switch ($a) {
@@ -162,5 +194,19 @@ case 'save_settings':
   $t = $d['tiers'] ?? null; if (is_array($t) && count($t) === 14) { $tt = [0]; foreach ($t as $v) { $v = (int)$v; if ($v < 1000 || $v > 500000) fail('Tarif tidak wajar'); $tt[] = $v; } setSetting('tiers', $tt); }
   if (!empty($d['qrisImg'])) { [$bin, $ext] = image_from_dataurl((string)$d['qrisImg'], 4000000); setSetting('qris', save_img('qris', $bin, $ext)); setSetting('qv', time()); }
   out(['ok'=>true, 'tiers'=>tiers(), 'tlabels'=>$GLOBALS['TLAB'], 'qris'=>(bool)setting('qris'), 'qv'=>(int)setting('qv', 0)]);
+case 'sheet_get':
+  admin_only(); $c = setting('sheet'); out(['url'=>$c['url'] ?? '', 'hasToken'=>!empty($c['token']), 'last'=>setting('sheet_last')]);
+case 'sheet_save':
+  admin_only(); limit('sheet', 30); $d = body(); $u = trim((string)($d['url'] ?? '')); $tk = trim((string)($d['token'] ?? '')); $old = setting('sheet') ?: [];
+  if ($u === '') { setSetting('sheet', []); out(['ok'=>true, 'off'=>true]); }
+  if (!preg_match('#^https://script\.google\.com/macros/s/[A-Za-z0-9_-]+/exec$#', $u)) fail('Alamat harus berupa URL web app Apps Script (https://script.google.com/macros/s/…/exec)');
+  if ($tk === '') $tk = (string)($old['token'] ?? ''); if (strlen($tk) < 8 || strlen($tk) > 100) fail('Token minimal 8 karakter');
+  $c = ['url'=>$u, 'token'=>$tk]; [$ok, $m] = sheet_post($c, ['action'=>'ping']); if (!$ok) fail('Tes koneksi gagal: '.$m);
+  setSetting('sheet', $c); sheet_log(true, 'Terhubung (tes berhasil)'); out(['ok'=>true]);
+case 'sheet_sync':
+  admin_only(); limit('sheetsync', 20); $c = sheet_cfg(); if (!$c) fail('Hubungkan Google Sheets dulu');
+  $all = db()->query("SELECT data FROM orders ORDER BY ts ASC")->fetchAll(PDO::FETCH_COLUMN); $n = 0;
+  foreach (array_chunk($all, 150) as $ch) { $rows = array_map(fn($j) => sheet_row(json_decode($j, true)), $ch); [$ok, $m] = sheet_post($c, ['action'=>'upsert', 'rows'=>$rows]); if (!$ok) { sheet_log(false, $m); fail('Sinkron gagal: '.$m); } $n += count($rows); }
+  sheet_log(true, $n.' pesanan disinkronkan'); out(['ok'=>true, 'n'=>$n]);
 default: fail('Tidak dikenal', 404);
 }
