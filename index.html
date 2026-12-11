@@ -89,13 +89,50 @@ button,select,input{font:inherit;color:inherit}
 @media (max-width:879px){.hero{padding-top:6px;gap:6px}.dcard{padding:10px 14px}.pray li{padding:6px 12px}.dcard .dd{font-size:72px}.pray .nx{padding:6px 12px 2px}.more{padding:0 10px;font-size:12.5px}.loc select{padding:4px 6px}.loc button{padding:4px 8px}.hero .bar{gap:8px}}
 @media (max-height:760px) and (max-width:879px){.dcard{padding:10px 14px}.pray li{padding:6px 12px}.dcard .dd{font-size:68px}}
 </style>
+<style>
+.rt{display:flex;flex-direction:column;gap:10px;min-width:0}
+.infbtn{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:52px;padding:8px 16px;border:0;border-radius:16px;background:var(--brand);color:var(--bg);cursor:pointer;text-align:left}
+.infbtn span{display:flex;flex-direction:column;line-height:1.2}.infbtn b{font-size:16px}.infbtn small{font-size:12.5px;opacity:.92}
+.infbtn:hover{filter:brightness(1.08)}
+@media (max-width:879px){.rt{flex:1;gap:6px}.infbtn{min-height:48px;padding:6px 14px}}
+.imod{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(10,20,15,.55)}
+.imod.on{display:flex}
+.imod .box{position:relative;width:min(380px,100%);max-height:calc(100svh - 32px);overflow:auto;background:var(--card);color:var(--ink);border-radius:20px;padding:20px 18px 18px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.imod h2{font-size:20px;color:var(--brand);margin:0 28px 4px}
+.imod p{margin:0 0 10px;font-size:14px;color:var(--mute)}
+.imod .qr{display:grid;place-items:center;min-height:200px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px;margin-bottom:12px}
+.imod .qr img{display:block;width:100%;max-width:300px;height:auto}
+.imod .qr img[hidden],.imod .qr span[hidden]{display:none}
+.imod .qr span{color:#5E7167;font-size:14px;padding:20px}
+.imod .go{display:block;padding:12px 14px;border-radius:14px;background:var(--brand);color:var(--bg);text-decoration:none;font-weight:700}
+.imod .x{position:absolute;top:8px;right:8px;width:44px;height:44px;border:0;border-radius:12px;background:none;cursor:pointer;font-size:24px;line-height:1;color:var(--mute)}
+</style>
+<div class="imod" id="infMod" role="dialog" aria-modal="true" aria-labelledby="infT" hidden>
+ <div class="box"><button type="button" class="x" id="infX" aria-label="Tutup">&times;</button>
+  <h2 id="infT">Ajakan infaq</h2>
+  <p>Scan QRIS dengan aplikasi bank atau e-wallet. Setelah transfer, konfirmasi dengan mengunggah bukti transfer.</p>
+  <div class="qr"><img id="infQ" alt="QRIS infaq Pesantren Persis Tarogong" width="300" height="300"><span id="infE" hidden>QRIS belum tersedia saat ini.</span></div>
+  <a class="go" href="https://kal.ppi76.id/#infaq" target="_blank" rel="noopener">Sudah transfer? Konfirmasi infaq</a>
+ </div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+var b=document.getElementById('infBtn'),m=document.getElementById('infMod'),q=document.getElementById('infQ'),e=document.getElementById('infE'),x=document.getElementById('infX'),last=null;
+function open(){last=document.activeElement;if(!q.getAttribute('src')){q.onerror=function(){q.hidden=true;e.hidden=false};q.src='https://kal.ppi76.id/api.php?a=qris'}m.hidden=false;m.classList.add('on');x.focus()}
+function close(){m.classList.remove('on');m.hidden=true;if(last)last.focus()}
+b.addEventListener('click',open);x.addEventListener('click',close);
+m.addEventListener('click',function(ev){if(ev.target===m)close()});
+document.addEventListener('keydown',function(ev){if(ev.key==='Escape'&&m.classList.contains('on'))close()});
+});
+</script>
 <section id="hari-ini" aria-label="Hari ini"><div class="orn"></div>
 <div class="hero">
  <div class="bar"><label class="loc" for="loc">Lokasi <select id="loc"></select><button id="geo" type="button">Lokasi saya</button></label>
   <div class="clock"><b id="clk">00:00:00</b><span id="zone">WIB</span></div>
   <div class="pickrow"><button type="button" class="ab" id="dPrev" aria-label="Hari sebelumnya">&larr;</button><label>Ganti tanggal <input type="date" id="pickd" min="2021-01-01" max="2030-12-31"></label><button type="button" class="ab" id="dNext" aria-label="Hari berikutnya">&rarr;</button><button type="button" id="resetd" hidden>Hari ini</button></div></div>
  <div class="today" id="today"></div>
- <div class="pray" id="pray"></div>
+ <div class="rt"><div class="pray" id="pray"></div>
+  <button type="button" class="infbtn" id="infBtn" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6-8 11-8 11z"/></svg><span><b>Ajakan infaq</b><small>Dukung Pesantren Persis Tarogong</small></span></button></div>
  <a class="more" href="#masehi" data-go="masehi">Lihat kalender bulan ini &darr;</a>
 </div></section>
 <style>
