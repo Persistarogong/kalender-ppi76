@@ -1,0 +1,4 @@
+Options -Indexes
+<FilesMatch "\.(json|db)$">
+Require all denied
+</FilesMatch>
