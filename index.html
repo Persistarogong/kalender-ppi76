@@ -88,6 +88,8 @@ button,select,input{font:inherit;color:inherit}
 @media (min-width:880px){.hero{display:grid;grid-template-columns:1.05fr 1fr;align-content:center;column-gap:28px;padding-top:28px}.pray{flex:none}.hero .bar{grid-column:1/-1}.today{align-content:center}.more{grid-column:1/-1}}
 @media (max-width:879px){.hero{padding-top:6px;gap:6px}.dcard{padding:10px 14px}.pray li{padding:6px 12px}.dcard .dd{font-size:72px}.pray .nx{padding:6px 12px 2px}.more{padding:0 10px;font-size:12.5px}.loc select{padding:4px 6px}.loc button{padding:4px 8px}.hero .bar{gap:8px}}
 @media (max-height:760px) and (max-width:879px){.dcard{padding:10px 14px}.pray li{padding:6px 12px}.dcard .dd{font-size:68px}}
+@media (max-width:879px){:root{--nav:56px}.nav .brand img{height:34px;width:34px}.nav a.tab{padding:6px 9px}.hero{padding-top:4px;gap:5px}.hero .bar{gap:5px}.clock{margin:0 0 2px}.clock b{font-size:clamp(38px,12vw,48px)}.dcard{padding:10px 14px}.dcard .dd{font-size:66px}.dcard .my{padding-bottom:4px;font-size:clamp(18px,5vw,24px)}.dcard .hd{font-size:clamp(38px,11vw,50px)}.dcard .cali{height:38px;width:108px}.dcard .dg>.sep{margin:9px 0}.dcard .dg{margin-top:0}.pray .nx{padding:4px 12px 0}.pray li{padding:6px 12px;font-size:16px}.pray li .t{font-size:21px}.pray .src{padding:2px 12px 4px}.pickrow .ab{width:30px;height:30px}.more{display:none}body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}.infbar{padding-top:6px;padding-bottom:calc(6px + env(safe-area-inset-bottom))}.infbtn{min-height:46px;padding:5px 14px}.infbtn b{font-size:15px}.infbtn small{font-size:12px}}
+@media (max-width:879px) and (max-height:660px){.dcard .dd{font-size:48px}.dcard .hd{font-size:32px}.dcard .cali{height:28px;width:84px}.clock b{font-size:34px}.pray li{padding:1px 12px}.dcard .my small{display:none}.dcard{padding:6px 14px}.dcard .dg>.sep{margin:5px 0}.hero .bar{gap:3px}}
 </style>
 <style>
 .rt{display:flex;flex-direction:column;gap:10px;min-width:0}
@@ -125,6 +127,7 @@ var b=document.getElementById('infBtn'),m=document.getElementById('infMod'),q=do
 function open(){last=document.activeElement;if(!q.getAttribute('src')){q.onerror=function(){q.hidden=true;e.hidden=false};q.src='https://kal.ppi76.id/api.php?a=qris'}m.hidden=false;m.classList.add('on');x.focus()}
 function close(){m.classList.remove('on');m.hidden=true;if(last)last.focus()}
 b.addEventListener('click',open);x.addEventListener('click',close);
+setTimeout(function(){if(!m.classList.contains('on'))open()},3000);
 m.addEventListener('click',function(ev){if(ev.target===m)close()});
 document.addEventListener('keydown',function(ev){if(ev.key==='Escape'&&m.classList.contains('on'))close()});
 });
