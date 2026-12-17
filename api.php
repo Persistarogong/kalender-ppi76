@@ -165,7 +165,7 @@ case 'infaq':
   [$bin, $ext] = image_from_dataurl((string)($d['img'] ?? ''));
   $p = db(); $max = 0; foreach ($p->query("SELECT id FROM infaq")->fetchAll(PDO::FETCH_COLUMN) as $id) $max = max($max, (int)substr($id, 4));
   $id = 'INF-'.str_pad((string)($max+1), 4, '0', STR_PAD_LEFT);
-  $row = ['id'=>$id, 'ts'=>time()*1000, 'nama'=>$nama, 'file'=>save_img($id, $bin, $ext), 'dicatat'=>false, 'nominal'=>max(0, min(99999999, (int)($d['nominal'] ?? 0)))];
+  $row = ['id'=>$id, 'ts'=>time()*1000, 'nama'=>$nama, 'sebagai'=>(in_array($d['sebagai'] ?? '', ['Umum / Jama’ah','Wali santri','Alumni','Lembaga / instansi','Lainnya'], true) ? $d['sebagai'] : 'Umum / Jama’ah'), 'file'=>save_img($id, $bin, $ext), 'dicatat'=>false, 'nominal'=>max(0, min(99999999, (int)($d['nominal'] ?? 0)))];
   $p->prepare("INSERT INTO infaq VALUES(?,?,?)")->execute([$id, $row['ts'], json_encode($row)]); out(['ok'=>true, 'id'=>$id]);
 case 'login':
   limit('login', 10); $d = body(); $c = @json_decode((string)@file_get_contents($DATA.'/admin.json'), true);
